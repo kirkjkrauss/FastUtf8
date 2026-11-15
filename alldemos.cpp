@@ -1,4 +1,6 @@
-// C++ demo for UTF-8-ready routines.
+// C++ demo set for UTF-8-ready routines.  These demos encompass all of the 
+// code in the Demos path that does not involve loading JSON or XML content 
+// from files in that path.
 //
 // Certain functions in this file comprise machine-generated code and are 
 // described as such in the relevant comments.  All other code in this file 
