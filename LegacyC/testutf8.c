@@ -44,11 +44,23 @@ typedef unsigned __int64   uint64_t;
 #include <string.h>
 #include <ctype.h>    // For isspace()
 
+#if !defined(NULLPTR)
+#define NULLPTR (0)
+#endif
+
+#if !defined(TRUE)
+#define TRUE (1)
+#endif
+
+#if !defined(FALSE)
+#define FALSE (0)
+#endif
+
 #if __cplusplus < 201103L
 // Timings can't be arranged via cross-platform code with the legacy C build.
-#define HIGH_RES_CLOCK_NOW (NULL)
+#define HIGH_RES_CLOCK_NOW (0)
 #define TIME_POINT int
-#define DURATION uint64_t 
+#define DURATION (uint64_t)
 #define COUNT 
 #define nullptr (0)
 // This definition of POW() is not accurate, just an oversimplistic stand-in.
@@ -1793,6 +1805,12 @@ int testfindtoken(uint8_t *pContent, uint8_t *pTokenSet,
 //    LenConvert8BitAsciiToUtf8()
 //    CompareUtf8()
 //
+#define COUNT_ASCII 10
+#define COUNT_CHEROKEE 25
+#define COUNT_GREEK 40
+#define COUNT_SANSKRIT 35
+#define COUNT_TRICKY 5
+
 int testset_validateandconvert(void)
 {
    int iCountExtendedAscii = 0;
@@ -1802,32 +1820,32 @@ int testset_validateandconvert(void)
    uint8_t *zConvertedExtendedAscii;
 
    int iCountAscii = 0;
-   const int iExpectedCountAscii = 10;
-   uint8_t zAscii[1 + iExpectedCountAscii] = "No problem";
+   const int iExpectedCountAscii = COUNT_ASCII;
+   uint8_t zAscii[1 + COUNT_CHEROKEE] = "No problem";
    uint8_t *zConvertedAscii;
 
    int iCountCherokee = 0;
-   const int iExpectedCountCherokee = 25;
-   uint8_t zCherokee[1 + (4 * iExpectedCountCherokee)] = "ᎤᏁᏝᏅᎯ ᎤᏓᏁᏗ ᎬᏩᏂᏐᎢ ᏂᎦᏓ ᎠᏂᎷᎩ";
+   const int iExpectedCountCherokee = COUNT_CHEROKEE;
+   uint8_t zCherokee[1 + (4 * COUNT_CHEROKEE)] = "ᎤᏁᏝᏅᎯ ᎤᏓᏁᏗ ᎬᏩᏂᏐᎢ ᏂᎦᏓ ᎠᏂᎷᎩ";
    uint8_t *zConvertedCherokee;
 
    int iCountGreek = 0;
-   const int iExpectedCountGreek = 40;
-   uint8_t zGreek[1 + (4 * iExpectedCountGreek)] = 
+   const int iExpectedCountGreek = COUNT_GREEK;
+   uint8_t zGreek[1 + (4 * COUNT_GREEK)] = 
                "τεθνάκην δ' ὀλίγω 'πιδεύης φαίνομ' ἀλαία";
    uint8_t *zConvertedGreek;
 
    int iCountSanskrit = 0;
-   const int iExpectedCountSanskrit = 35;
-   uint8_t zSanskrit[1 + (4 * iExpectedCountSanskrit)] = 
+   const int iExpectedCountSanskrit = COUNT_SANSKRIT;
+   uint8_t zSanskrit[1 + (4 * COUNT_SANSKRIT)] = 
                "गते गते पारगते पारसंगते बोधि स्वाहा";
    uint8_t *zConvertedSanskrit;
 
    // Test involving multiple=byte code points that contain bit sequences 
    // identical to thouse found in certain single-byte code points.
    int iCountTricky = 7;
-   const int iExpectedCountTricky = 5;
-   uint8_t zTricky[1 + (4 * iExpectedCountTricky)] = "ḪؿꜪἪꜿ";   
+   const int iExpectedCountTricky = COUNT_TRICKY;
+   uint8_t zTricky[1 + (4 * COUNT_TRICKY)] = "ḪؿꜪἪꜿ";   
    uint8_t *zConvertedTricky;
 
    int bAllPassed = TRUE;
@@ -1955,35 +1973,47 @@ int testset_validateandconvert(void)
 // comparisons include *CopyUtf8() v. str*cpy() (Mode A) and *DuplicateUtf8() 
 // v. str*dup() (Mode B).
 //
+#define COUNT_A 13
+#define COUNT_B 75
+#define COUNT_C 67
+#define COUNT_D 38
+#define COUNT_E 80
+#define COUNT_F 29
+#define COUNT_G 9
+#define COUNT_H 24
+#define COUNT_I 40
+#define COUNT_J 10
+#define COUNT_K 15
+
 int testset_foldcopyandduplicate_ascii(void)
 {
    // 7-bit ASCII tests.
-   const int lenAsciiA = 13;
-   uint8_t szAsciiA[1 + lenAsciiA] = "Hello, World!";
-   const int lenAsciiB = 75;
-   uint8_t szAsciiB[1 + lenAsciiB] =
+   const int lenAsciiA = COUNT_A;
+   uint8_t szAsciiA[1 + COUNT_A] = "Hello, World!";
+   const int lenAsciiB = COUNT_B;
+   uint8_t szAsciiB[1 + COUNT_B] =
           "missiSSippi, doWnsTream oF the biG muDDy: too thin 2 plow, 2 thIck to drInk";
-   const int lenAsciiC = 67;
-   uint8_t szAsciiC[1 + lenAsciiC] =
+   const int lenAsciiC = COUNT_C;
+   uint8_t szAsciiC[1 + COUNT_C] =
           "Wasn't that a dainty dish / To set before the king?";
-   const int lenAsciiD = 38;
-   uint8_t szAsciiD[1 + lenAsciiD] = "DROP PROCEDURE IF EXISTS destruct_key;";
-   const int lenAsciiE = 80;
-   uint8_t szAsciiE[1 + lenAsciiE] = 
+   const int lenAsciiD = COUNT_D;
+   uint8_t szAsciiD[1 + COUNT_D] = "DROP PROCEDURE IF EXISTS destruct_key;";
+   const int lenAsciiE = COUNT_E;
+   uint8_t szAsciiE[1 + COUNT_E] = 
          "RM PUPPIES\r\nMR PUPPIES\r\nMR NOT PUPPIES\r\nMR 2PUPPIES CMPN\r\nLIB MR PUPPIES";
-   const int lenAsciiF = 29;
-   uint8_t szAsciiF[1 + lenAsciiF] = "use std::convert::Infallible;";
-   const int lenAsciiG = 9;
-   uint8_t szAsciiG[1 + lenAsciiG] = "[] == ![]";
-   const int lenAsciiH = 24;
-   uint8_t szAsciiH[1 + lenAsciiH] = 
+   const int lenAsciiF = COUNT_F;
+   uint8_t szAsciiF[1 + COUNT_F] = "use std::convert::Infallible;";
+   const int lenAsciiG = COUNT_G;
+   uint8_t szAsciiG[1 + COUNT_G] = "[] == ![]";
+   const int lenAsciiH = COUNT_H;
+   uint8_t szAsciiH[1 + COUNT_H] = 
          "weer goin duhSIVILEYEzum";  // From "ygUDuh" by e.e. cummings (1944)
-   const int lenAsciiI = 40;
-   uint8_t szAsciiI[1 + lenAsciiI] = "yEt mORe MiXeD UpPeR anD lOwEr cAsE";
-   const int lenAsciiJ = 10;
-   uint8_t szAsciiJ[1 + lenAsciiJ] = "No problem";
-   const int lenAsciiK = 15;
-   uint8_t szAsciiK[1 + lenAsciiK] = "These go to 11.";
+   const int lenAsciiI = COUNT_I;
+   uint8_t szAsciiI[1 + COUNT_I] = "yEt mORe MiXeD UpPeR anD lOwEr cAsE";
+   const int lenAsciiJ = COUNT_J;
+   uint8_t szAsciiJ[1 + COUNT_J] = "No problem";
+   const int lenAsciiK = COUNT_K;
+   uint8_t szAsciiK[1 + COUNT_K] = "These go to 11.";
    int bAllPassed = TRUE;
    int nReps;
 
@@ -2091,63 +2121,80 @@ int testset_foldcopyandduplicate_ascii(void)
 // Internationalized tests for case-insensitive code point conversion and for 
 // UTF-8 content replication functions.
 //
+#define COUNT_CASE_CHEROKEE 25
+#define COUNT_CASE_GREEK 40
+#define COUNT_CASE_SANSKRIT 35
+#define COUNT_CASE_JAPANESE 11
+#define COUNT_CASE_ARAMAIC 153
+#define COUNT_CASE_SYMBOLSA 11
+#define COUNT_CASE_SYMBOLSB 25
+#define COUNT_CASE_EMOJI 1
+#define COUNT_CASE_TRICKY 5
+#define COUNT_CASE_MIXED 32
+#define COUNT_CASE_MIXED_GREEK 65
+#define COUNT_CASE_RUSSIAN 168
+#define COUNT_CASE_COPTIC 114
+#define COUNT_CASE_VITHKUQI 133
+#define COUNT_CASE_GLOGOLITIC 80
+#define COUNT_CASE_ADLAM 108
+
 int testset_foldcopyandduplicate_utf8(void)
 {
    // A few unicameral or lowercase tests.
-   const int lenCherokee = 25;
-   uint8_t zCherokee[1 + (4 * lenCherokee)] = "ᎤᏁᏝᏅᎯ ᎤᏓᏁᏗ ᎬᏩᏂᏐᎢ ᏂᎦᏓ ᎠᏂᎷᎩ";
-   const int lenGreek = 40;
-   uint8_t zGreek[1 + (4 * lenGreek)] = 
+   const int lenCherokee = COUNT_CASE_CHEROKEE;
+   uint8_t zCherokee[1 + (4 * COUNT_CASE_CHEROKEE)] = "ᎤᏁᏝᏅᎯ ᎤᏓᏁᏗ ᎬᏩᏂᏐᎢ ᏂᎦᏓ ᎠᏂᎷᎩ";
+   const int lenGreek = COUNT_CASE_GREEK;
+   uint8_t zGreek[1 + (4 * COUNT_CASE_GREEK)] = 
                "τεθνάκην δ' ὀλίγω 'πιδεύης φαίνομ' ἀλαία";
-   const int lenSanskrit = 35;
-   uint8_t zSanskrit[1 + (4 * lenSanskrit)] = 
+   const int lenSanskrit = COUNT_CASE_SANSKRIT;
+   uint8_t zSanskrit[1 + (4 * COUNT_CASE_SANSKRIT)] = 
                "गते गते पारगते पारसंगते बोधि स्वाहा";
-   const int lenJapanese = 11;
-   uint8_t zJapanese[1 + (4 * lenJapanese)] = 
+   const int lenJapanese = COUNT_CASE_JAPANESE;
+   uint8_t zJapanese[1 + (4 * COUNT_CASE_JAPANESE)] = 
                "古池や蛙飛びこむ水の音";
-   const int lenAramaic = 153;
-   uint8_t zAramaic[1 + (4 * lenAramaic)] = 
+   const int lenAramaic = COUNT_CASE_ARAMAIC;
+   uint8_t zAramaic[1 + (4 * COUNT_CASE_ARAMAIC)] = 
             "הָכָא יִתְמַצֵּא מִלּוּתָא דְּסִיּוּן יַעֲקֹב מִן אַרִימַתְיָא. דִּי הוּא גִּבּוֹר וְטָהוֹר בְּרוּחָא יִמְצָא גְּלִיּוֹן קָדִישׁ בְּטוּרָא דְּאֲרָרְגָּה.";
              // Based on _Monty Python and the Holy Grail_, script by Graham 
              // Chapman, John Cleese, and Eric Idle (1975)
 
    // Tests with symbols / emoji.
-   const int lenSymbolsA = 11;
+   const int lenSymbolsA = COUNT_CASE_SYMBOLSA;
                                                // The "Lenny Face", creator unknown
-   uint8_t zSymbolsA[1 + (4 * lenSymbolsA)] = "( ͡° ͜ʖ ͡°)";
-   const int lenSymbolsB = 25;
-   uint8_t zSymbolsB[1 + (4 * lenSymbolsB)] = "ʚïɞ✧🦢🌿𓍊⋇𓋼𓍊.✧🍄✧.𓍊𓋼⋇𓍊🌿🦢✧ʚïɞ";
-   const int lenEmoji = 1;
-   uint8_t zEmoji[1 + (4 * lenEmoji)] = "🙃";
+   uint8_t zSymbolsA[1 + (4 * COUNT_CASE_SYMBOLSA)] = "( ͡° ͜ʖ ͡°)";
+   const int lenSymbolsB = COUNT_CASE_SYMBOLSB;
+   uint8_t zSymbolsB[1 + (4 * COUNT_CASE_SYMBOLSB)] = "ʚïɞ✧🦢🌿𓍊⋇𓋼𓍊.✧🍄✧.𓍊𓋼⋇𓍊🌿🦢✧ʚïɞ";
+   const int lenEmoji = COUNT_CASE_EMOJI;
+   uint8_t zEmoji[1 + (4 * COUNT_CASE_EMOJI)] = "🙃";
 
    // Test involving multiple=byte code points that contain bit sequences 
    // identical to thouse found in certain single-byte code points.
-   const int lenTricky = 5;
-   uint8_t zTricky[1 + (4 * lenTricky)] = "ḪؿꜪἪꜿ";
+   const int lenTricky = COUNT_CASE_TRICKY;
+   uint8_t zTricky[1 + (4 * COUNT_CASE_TRICKY)] = "ḪؿꜪἪꜿ";
 
    // Test with mixed 1-, 2-, 3-, and 4-byte code points.
-   const int lenMixedCodePoints = 32;
-   uint8_t zMixedCodePoints[1 + (4 * lenMixedCodePoints)] = 
+   const int lenMixedCodePoints = COUNT_CASE_MIXED;
+   uint8_t zMixedCodePoints[1 + (4 * COUNT_CASE_MIXED)] = 
             "𓅓ß𐑄^ᛋ𐑉ƒ`🤫🧏ᛋ♅ ∽🚀𓇀ꙮ🍓🢇ʤʡ🦄௵🌚 ☪☮🕉✡☤☯✝";
 
    // Tests with mixed case.
-   const int lenMixedCaseGreek = 65;
-   uint8_t zMixedCaseGreek[1 + (4 * lenMixedCaseGreek)] = 
+   const int lenMixedCaseGreek = COUNT_CASE_MIXED_GREEK;
+   uint8_t zMixedCaseGreek[1 + (4 * COUNT_CASE_MIXED_GREEK)] = 
             "Ἡμετέρα φύσις αἱ καθ' ἕξιν πράξεις ἐστί. Ἀριστεία οὖν ἕξις (ἐστί)";
-   const int lenMixedCaseRussian = 168;
-   uint8_t zMixedCaseRussian[1 + (4 * lenMixedCaseRussian)] = 
+   const int lenMixedCaseRussian = COUNT_CASE_RUSSIAN;
+   uint8_t zMixedCaseRussian[1 + (4 * COUNT_CASE_RUSSIAN)] = 
             "Хотят из мужика сделать образованного человека. Да ведь прежде всего нужно сделать его хорошим и зажиточным хозяином, а тогда уж он сам узнает всё, что ему нужно знать.";
-   const int lenMixedCaseCoptic = 114;
-   uint8_t zMixedCaseCoptic[1 + (4 * lenMixedCaseCoptic)] = 
+   const int lenMixedCaseCoptic = COUNT_CASE_COPTIC;
+   uint8_t zMixedCaseCoptic[1 + (4 * COUNT_CASE_COPTIC)] = 
             "ϩⲱⲓⲧⲉ ⲧⲉ ⲡⲱϩⲙ ⲉⲧⲟⲩⲱⲙ ⲛϩⲏⲧⲥ ⲛⲧⲡⲛⲓⲧⲉ ⲙⲡⲉⲥⲱⲧⲡ ⲛⲧⲉ ⲩ ϩⲉⲗⲉⲥ ⲛⲉⲣⲱⲙⲉ ⲧⲉ ⲡ ⲉⲡⲁⲓⲛⲟⲥ ⲛⲛⲣⲱⲙⲉ ⲉⲩⲉ ⲧⲱⲗⲉ ⲛⲧⲉ ϩⲏⲧ ⲉϣⲱⲡⲉ ⲁⲩ ⲉⲣⲁⲧⲥ.";
-   const int lenMixedCaseVithkuqi = 133;
-   uint8_t zMixedCaseVithkuqi[1 + (4 * lenMixedCaseVithkuqi)] = 
+   const int lenMixedCaseVithkuqi = COUNT_CASE_VITHKUQI;
+   uint8_t zMixedCaseVithkuqi[1 + (4 * COUNT_CASE_VITHKUQI)] = 
             " 𐕰𐖗𐖵𐖥 𐖥𐖬𐖻 𐖛𐖻 𐖧𐖟 𐖻 𐖨𐖥𐖟𐖩, 𐖥𐖮𐖠𐖵𐖻 𐖳𐖣𐖻𐖬𐖵𐖻𐖱𐖷𐖗𐖱𐖻 𐖻𐖫𐖻𐖱𐖥 𐖥𐖵 𐕰𐖱𐖵𐖻 𐖱𐖟𐖵𐖻𐖱𐖥𐖗 𐖧𐖮𐖵𐖟, 𐖐 𐖻𐖠𐖵𐖻 𐖷𐖱𐖜𐖻𐖱𐖥 𐖥𐖵, 𐖳𐖥 𐖨𐖷𐖬𐖵𐖱𐖻 𐖻𐖬𐖟𐖵𐖻 𐖜𐖻 𐖨𐖥𐖟𐖩 𐖗𐖳𐖣𐖵𐖷 𐖞 𐖜𐖟 𐖻 𐖜𐖟";
-   const int lenMixedCaseGlagolitic = 80;
-   uint8_t zMixedCaseGlagolitic[1 + (4 * lenMixedCaseGlagolitic)] = 
+   const int lenMixedCaseGlagolitic = COUNT_CASE_GLOGOLITIC;
+   uint8_t zMixedCaseGlagolitic[1 + (4 * COUNT_CASE_GLOGOLITIC)] = 
             "Ⰰⰸⱏ 1ⱁⰽⰻ 3ⰾⱑⱅⰵⱃⱏ 4ⱍⱜ 5ⰵⱄⱜ 6 6 4ⱁ 4ⱐ 8 6ⰾ 8 4 8 2 4 8ⱃ 8 9 6 4ⱐ 9 6 4 2 4 7 6 9 2";
-   const int lenMixedCaseAdlam = 108;
-   uint8_t zMixedCaseAdlam[1 + (4 * lenMixedCaseAdlam)] = 
+   const int lenMixedCaseAdlam = COUNT_CASE_ADLAM;
+   uint8_t zMixedCaseAdlam[1 + (4 * COUNT_CASE_ADLAM)] = 
             "𞤋𞤧𞥆𞤢 𞤢 𞤭𞤣𞥆𞤭 𞤢 𞤪𞤫𞤲𞤣𞤭 𞤢 𞤪𞤫𞤲𞤣𞤭𞤪𞤢𞥄𞤣𞤭𞤥𞤢, 𞤢 𞤬𞤵𞤤𞥆𞤢𞥄𞤳𞤮 𞤀𞤤𞥆𞤢𞥄𞤸 𞤴𞤭𞤥𞤣𞤫 𞤢𞤪𞤭𞤶𞤢𞤲𞤣𞤫. 𞤑𞤢𞤪𞤢𞤤𞤳𞤢𞤤 𞤽𞤢𞤤𞤢 𞤪𞤫𞤲𞤣𞤭 𞤤𞤫𞤴𞤣𞤭 𞤳𞤮 𞤢𞤣𞤢𞤥𞤢𞥄𞤶𞤮.";
 
    int bAllPassed = TRUE;
@@ -2280,26 +2327,34 @@ int testset_foldcopyandduplicate_utf8(void)
 // performance comparison of SeparateUtf8() vs. SeparateAscii() (Mode A) and 
 // *ConcatenateUtf8() vs. str*cat() (Mode B).
 //
+#define COUNT_SEP_A 45
+#define COUNT_SEP_B 46
+#define COUNT_SEP_C 18
+#define COUNT_SEP_D 55
+#define COUNT_SEP_E 1
+#define COUNT_SEP_F 1645
+#define COUNT_SEP_G 6
+
 int testset_separateconcatenateandslice_ascii(void)
 {
    // 7-bit ASCII tests.
-   const int lenAsciiA = 45;
-   uint8_t szAsciiA[1 + lenAsciiA] = 
+   const int lenAsciiA = COUNT_SEP_A;
+   uint8_t szAsciiA[1 + COUNT_SEP_A] = 
              "what,do,we,do,with,a,comma-separated,list?";
-   const int lenAsciiB = 46;
-   uint8_t szAsciiB[1 + lenAsciiB] =
+   const int lenAsciiB = COUNT_SEP_B;
+   uint8_t szAsciiB[1 + COUNT_SEP_B] =
              "Back on Times Square, Dreaming of Times Square";
-   const int lenAsciiC = 18;
-   uint8_t szAsciiC[1 + lenAsciiC] =
+   const int lenAsciiC = COUNT_SEP_C;
+   uint8_t szAsciiC[1 + COUNT_SEP_C] =
              ";;Separate;this.;;";
-   const int lenAsciiD = 55;
-   uint8_t szAsciiD[1 + lenAsciiD] =
+   const int lenAsciiD = COUNT_SEP_D;
+   uint8_t szAsciiD[1 + COUNT_SEP_D] =
              "it's'as'easy'to'learn'as'your'Alif'Daali'Laam'Miim'Ba!";
-   const int lenAsciiE = 1;
-   uint8_t szAsciiE[1 + lenAsciiE] =
+   const int lenAsciiE = COUNT_SEP_E;
+   uint8_t szAsciiE[1 + COUNT_SEP_E] =
              "6";
-   const int lenAsciiF = 1645;
-   uint8_t szAsciiF[1 + lenAsciiF] = 
+   const int lenAsciiF = COUNT_SEP_F;
+   uint8_t szAsciiF[1 + COUNT_SEP_F] = 
                       "1 Hydrogen | 2 Helium | 3 Lithium | 4 Beryllium | 5 Boron | 6\
 Carbon | 7 Nitrogen | 8 Oxygen | 9 Fluorine | 10 Neon | 11 Sodium | 12 Magnesium | 13\
 Aluminium | 14 Silicon | 15 Phosphorus | 16 Sulfur | 17 Chlorine | 18 Argon | 19 Pota\
@@ -2320,8 +2375,8 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
  Dubnium | 106 Seaborgium | 107 Bohrium | 108 Hassium | 109 Meitnerium | 110 Darmstad\
  tium | 111 Roentgenium | 112 Copernicium | 113 Nihonium | 114 Flerovium | 115 Moscov\
  ium | 116 Livermorium | 117 Tennessine | 118 Oganesso";
-   const int lenAsciiG = 6;
-   uint8_t szAsciiG[1 + lenAsciiG] =
+   const int lenAsciiG = COUNT_SEP_G;
+   uint8_t szAsciiG[1 + COUNT_SEP_G] =
              "BR5-49";             // It won't break down on ya.  Guaranteed.
 
    const int iRelyNull = 0;  // Rely on null string terminators.
@@ -2471,29 +2526,38 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
 
 // Internationalized tests for content separation, concatenation, and slicing.
 //
+#define COUNT_THAI 340
+#define COUNT_SUMERIAN 23
+#define COUNT_PHOENICIAN 21
+#define COUNT_LATIN_RUNES 42
+#define COUNT_ARMENIAN_STARS 26
+#define COUNT_OSAGE_COPTIC 19
+#define COUNT_ELEMENTS_A 28
+#define COUNT_ELEMENTS_B 3896
+
 int testset_separateconcatenateandslice_utf8(void)
 {
-   const int lenThai = 340;
-   uint8_t zThai[1 + (4 * lenThai)] = 
+   const int lenThai = COUNT_THAI;
+   uint8_t zThai[1 + (4 * COUNT_THAI)] = 
         "ในทางพุทธศาสนา ผู้ตื่นรู้ , คือผู้ที่หลุดพ้นจากวัฏสงสารและกิเลสทั้งปวง ทำให้จิตใจดำรงอยู่ใ\
        นความบริสุทธิ์และอิสระสูงสุด การปรับเปลี่ยนจักรวาล , ของผู้ตื่นรู้ไม่ได้หมายถึงการเป็นพระเจ้\
        าผู้สร้าง , แต่หมายถึงการที่จิตที่มีอภิญญาและปัญญาญาณสามารถเห็นความจริงแท้ของสรรพ\
        สิ่ง และสามารถ แปรสภาพ ความจริง , หรือโครงสร้างจิตวิญญาณเพื่อช่วยสรรพสัตว์ได้";  // sep: ,
-   const int lenSumerian = 23;
-   uint8_t zSumerian[1 + (4 * lenSumerian)] = "من يضحك أخيرا يضحك كثير";  // sep: 'ث'
-   const int lenPhoenician = 21;
-   uint8_t zPhoenician[1 + (4 * lenPhoenician)] = "𐤖 𐤟 𐤚 𐤟 𐤛 𐤟 𐤗 𐤟 𐤘 𐤟 𐤙";  // sep: 𐤟
-   const int lenLatinWithRunes = 42;
-   uint8_t zLatinWithRunes[1 + (4 * lenLatinWithRunes)] = 
+   const int lenSumerian = COUNT_SUMERIAN;
+   uint8_t zSumerian[1 + (4 * COUNT_SUMERIAN)] = "من يضحك أخيرا يضحك كثير";  // sep: 'ث'
+   const int lenPhoenician = COUNT_PHOENICIAN;
+   uint8_t zPhoenician[1 + (4 * COUNT_PHOENICIAN)] = "𐤖 𐤟 𐤚 𐤟 𐤛 𐤟 𐤗 𐤟 𐤘 𐤟 𐤙";  // sep: 𐤟
+   const int lenLatinWithRunes = COUNT_LATIN_RUNES;
+   uint8_t zLatinWithRunes[1 + (4 * COUNT_LATIN_RUNES)] = 
         "what᛫do᛫we᛫do᛫with᛫a᛫runic-separated᛫list?";  // sep: ᛫
-   const int lenArmenianWithStars = 26;
-   uint8_t zArmenianWithStars[1 + (4 * lenArmenianWithStars)] = "Կաթ ✶ հաց ✶ պանիր ✶ ձու";  // sep: ✶
-   const int lenOsageWithCoptic = 19;
-   uint8_t zOsageWithCoptic[1 + (4 * lenOsageWithCoptic)] = "𐓘𐒰𐓆𐒻𐓘𐒰𐓆𐒻⳿𐒼𐒰𐓄𐒷⳿𐓄𐒰𐓇𐒻";  // sep: ⳿
-   const int lenElementsA = 26;
-   uint8_t zElementsA[1 + (4 * lenElementsA)] = "𞥞Γῆ🜃흙𞥞Ἀήρ🜁공기𞥞Πῦρ🜂불𞥞Ὕδωρ🜄물𞥞";  // sep: 𞥞
-   const int lenElementsB = 896;
-   uint8_t zElementsB[1 + (4 * lenElementsB)] = 
+   const int lenArmenianWithStars = COUNT_ARMENIAN_STARS;
+   uint8_t zArmenianWithStars[1 + (4 * COUNT_ARMENIAN_STARS)] = "Կաթ ✶ հաց ✶ պանիր ✶ ձու";  // sep: ✶
+   const int lenOsageWithCoptic = COUNT_OSAGE_COPTIC;
+   uint8_t zOsageWithCoptic[1 + (4 * COUNT_OSAGE_COPTIC)] = "𐓘𐒰𐓆𐒻𐓘𐒰𐓆𐒻⳿𐒼𐒰𐓄𐒷⳿𐓄𐒰𐓇𐒻";  // sep: ⳿
+   const int lenElementsA = COUNT_ELEMENTS_A;
+   uint8_t zElementsA[1 + (4 * COUNT_ELEMENTS_A)] = "𞥞Γῆ🜃흙𞥞Ἀήρ🜁공기𞥞Πῦρ🜂불𞥞Ὕδωρ🜄물𞥞";  // sep: 𞥞
+   const int lenElementsB = COUNT_ELEMENTS_B;
+   uint8_t zElementsB[1 + (4 * COUNT_ELEMENTS_B)] = 
                              "Водород჻Гелий჻Литий჻჻Бериллий჻Бор჻Углерод჻Азот჻\
 Кислород჻Фтор჻Неон჻Натрий჻Магний჻Алюминий჻Кремний჻Фосфор჻Сера჻Хлор჻Аргон჻Калий჻\
 Кальций჻Скандий჻Титан჻Ванадий჻Хром჻Марганец჻Железо჻Кобальт჻Никель჻Медь჻Цинк჻\

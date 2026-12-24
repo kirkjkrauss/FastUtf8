@@ -72,7 +72,7 @@
 // next content is a terminating null.  PERFORMS NO UTF-8 VALIDATION OTHER
 // THAN NULL CHECKING.
 //
-inline int CodePointAdvanceUtf8(const uint8_t **ppContent)
+int CodePointAdvanceUtf8(const uint8_t **ppContent)
 {
    *ppContent += (**ppContent > 0) +
        ((**ppContent > SINGLETON_LIMIT) && *(1 + *ppContent)) + 
@@ -88,7 +88,7 @@ inline int CodePointAdvanceUtf8(const uint8_t **ppContent)
 // otherwise.  This logic is all exercised in testset_targetedsearch_latin() 
 // [testutf8.cpp].
 //
-inline int CodePointBacktrackUtf8(const uint8_t **ppContent, 
+int CodePointBacktrackUtf8(const uint8_t **ppContent, 
                       const uint8_t *pContentStart)
 {
    if ((*ppContent - 1) >= pContentStart && 
@@ -121,7 +121,7 @@ inline int CodePointBacktrackUtf8(const uint8_t **ppContent,
 // Compares two UTF-8 code points.  Returns TRUE if the code points are 
 // identical.  Returns FALSE otherwise.  PERFORMS NO UTF-8 VALIDATION.
 //
-inline int CodePointCompareUtf8(const uint8_t *pContentA, 
+int CodePointCompareUtf8(const uint8_t *pContentA, 
                       const uint8_t *pContentB)
 {
    if (*pContentA != *pContentB)
@@ -151,7 +151,7 @@ inline int CodePointCompareUtf8(const uint8_t *pContentA,
 // UTF-8 code point.  Returns TRUE if the code points are identical.  Returns 
 // FALSE otherwise.  PERFORMS NO UTF-8 VALIDATION.
 //
-inline int CodePointAdvanceAndCompareUtf8(
+int CodePointAdvanceAndCompareUtf8(
                       const uint8_t *pContentA, const uint8_t **ppContentB)
 {
    // Advance the second pointer.
@@ -188,7 +188,7 @@ inline int CodePointAdvanceAndCompareUtf8(
 // identical after case folding.  Returns FALSE otherwise.  PERFORMS NO 
 // UTF-8 VALIDATION.
 //
-inline int CodePointCaseCompareUtf8(
+int CodePointCaseCompareUtf8(
                       const uint8_t *pContentA, const uint8_t *pContentB)
 {
    uint32_t nFoldedA, nFoldedB;  // Folded code points.
@@ -379,7 +379,7 @@ inline int CodePointCaseCompareUtf8(
 // next UTF-8 code point.  Returns TRUE if the folded code points are 
 // identical.  Returns FALSE otherwise.  PERFORMS NO UTF-8 VALIDATION.
 //
-inline int CodePointAdvanceAndCaseCompareUtf8(
+int CodePointAdvanceAndCaseCompareUtf8(
                       const uint8_t *pContentA, const uint8_t **ppContentB)
 {
    uint32_t nFoldedA, nFoldedB;  // Folded code points.
@@ -6042,10 +6042,9 @@ int WildLenCaseCompareUtf8(
 
 // Case-sensitive targeted wildcard search for null-terminated content.
 //
-// Given null-terminated UTF-8 content, and given a null-terminated UTF-8 
-// search pattern that includes at least one '*' wildcard and that can include 
-// '?' wildcards, searches the content for a match.  If a match is found, sets 
-// *ppFirst, *ppLast, and *ppTarget as follows:
+// Given UTF-8 content, and given a UTF-8 search pattern that can include 
+// '*' and '?' wildcards, searches the content for a match.  If a match is 
+// found, sets *ppFirst, *ppLast, and *ppTarget as follows:
 //
 // *ppFirst is given as the beginning of the content to search.  If a match 
 //    is found, *ppFirst will point to the location within the content where 
@@ -6054,9 +6053,9 @@ int WildLenCaseCompareUtf8(
 //    match ends, and
 // *ppTarget will point to the location where the last wildcard-matching 
 //    portion of the content begins, i.e., the content corresponding to the 
-//    the last '*' wildcard in the search pattern.
+//    portion of the search pattern after the last '*' wildcard.
 //
-// Returns a pointer to the content corresponding to the first matching '*' 
+// Returns a pointer to the content corresponding to any first matching '*' 
 // wildcard in the search pattern.  If no match is found, or if no first 
 // wildcard is found, sets *ppFirst, *ppLast, and *ppTarget to NULLPTR and 
 // returns NULLPTR.
@@ -6136,11 +6135,11 @@ uint8_t * WildFindUtf8(
                   }
                }
 
-               if (*pSearchPattern)  // "?*?" doesn't find "a".
+               if (*pSearchPattern)  // "?*?" doesn't match "a".
                {
                    pTame = pTameMatch = pWildMatch = NULLPTR;
                }
-               else                // "*?" finds "a".
+               else                // "*" matches "a".
                {
                   CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
                }
@@ -6168,7 +6167,7 @@ uint8_t * WildFindUtf8(
          }
          else if (!*pSearchPattern)
          {
-            if (ppTarget)          // "*" finds "a".
+            if (ppTarget)          // "*" matches "a".
             {
                *ppTarget = pTame;
             }
@@ -6259,7 +6258,7 @@ uint8_t * WildFindUtf8(
                {
                   if (!(*(++pWild)))
                   {
-                     if (ppLast)   // "ab*" finds "...ab".
+                     if (ppLast)   // "ab*" matches "ab".
                      {
                         *ppLast = pTame;
                         CodePointBacktrackUtf8(
@@ -6276,7 +6275,7 @@ uint8_t * WildFindUtf8(
                   }
                }
       
-               if (ppLast)         // "*abcd" doesn't find "...abc".
+               if (ppLast)         // "abcd" doesn't match "abc".
                {
                   *ppLast = NULLPTR;
                }
@@ -6291,7 +6290,7 @@ uint8_t * WildFindUtf8(
             }
             else if (pWildMatch)
             {
-               if (ppLast)         // "*abc" finds "...abc".
+               if (ppLast)         // "*abc" matches "abc".
                {
                   *ppLast = pTame;
                   CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -6329,7 +6328,7 @@ uint8_t * WildFindUtf8(
 
             if (!*pWild)
             {
-               if (ppTarget)       // "ab*" finds "...abc".
+               if (ppTarget)       // "ab*" matches "abc".
                {
                   *ppTarget = pTame;
                }
@@ -6356,7 +6355,7 @@ uint8_t * WildFindUtf8(
                {
                   if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                   {
-                     if (pTameMatch)   // "a*bc" doesn't find "...ab".
+                     if (pTameMatch)   // "a*bc" doesn't match "ab".
                      {
                         pTame = pTameMatch;
                         CodePointAdvanceUtf8((const uint8_t **) &pTame);
@@ -6374,7 +6373,7 @@ uint8_t * WildFindUtf8(
          }
          else if (!CodePointCompareUtf8(pWild, pTame) && *pWild != '?')
          {
-            if (pTameMatch)            // "*abc" doesn't find "...abd".
+            if (pTameMatch)            // "abc" doesn't match "abd".
             {
                pTame = pTameMatch;
             }
@@ -6384,7 +6383,7 @@ uint8_t * WildFindUtf8(
          }
          else if (!pTameMatch)
          {
-            pTameMatch = pTame;        // Got a prospective match.
+            pTameMatch = pTame;        // Got prospective match on search pattern.
          }
 
          // Everything's a match, so far.
@@ -6411,7 +6410,7 @@ uint8_t * WildFindUtf8(
 
          if (!*pWild)
          {
-            if (ppTarget)          // "a*c*" finds "...abcd".
+            if (ppTarget)          // "a*c*" matches "abcd".
             {
                *ppTarget = pTame;
             }
@@ -6433,7 +6432,7 @@ uint8_t * WildFindUtf8(
 
          if (!*pTame)
          {
-            if (ppLast)            // "*bcd*" doesn't find "...abc".
+            if (ppLast)            // "*bcd*" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -6454,7 +6453,7 @@ uint8_t * WildFindUtf8(
             {
                if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                {
-                  if (pTameMatch)      // "a*b*c" doesn't find "...ab".
+                  if (pTameMatch)      // "a*b*c" doesn't match "ab".
                   {
                      pTame = pTameMatch;
                   }
@@ -6474,7 +6473,7 @@ uint8_t * WildFindUtf8(
          // The equivalent portion of the upper loop is really simple.
          if (!*pTame)
          {
-            if (ppLast)            // "*bc" doesn't find "...abcd".
+            if (ppLast)            // "*bc" doesn't match "abcd".
             {
                *ppLast = NULLPTR;
             }
@@ -6513,7 +6512,7 @@ uint8_t * WildFindUtf8(
                   {
                      CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
 
-                     if (ppLast)   // "a*?" finds "...abcd".
+                     if (ppLast)   // "a*?" matches "abcd".
                      {
                         *ppLast = pTame;
                      }
@@ -6534,14 +6533,14 @@ uint8_t * WildFindUtf8(
                      return pWildMatch;
                   }
 
-                  if (ppLast)      // "a*?d" finds "...abcd".
+                  if (ppLast)      // "a*?d" matches "abcd".
                   {
                      *ppLast = pTameSequence;
                   }
                }
                else
                {
-                  if (ppLast)      // "a*c*d" finds "...abcd".
+                  if (ppLast)      // "a*c*d" matches "abcd".
                   {
                      *ppLast = pTame;
                      CodePointBacktrackUtf8((const uint8_t **) ppLast, 
@@ -6591,7 +6590,7 @@ uint8_t * WildFindUtf8(
             {
                if (!*pTameSequence)
                {
-                  if (ppLast)      // "*a*b" doesn't find "...ac".
+                  if (ppLast)      // "*a*b" doesn't match "ac".
                   {
                      *ppLast = NULLPTR;
                   }
@@ -6610,7 +6609,7 @@ uint8_t * WildFindUtf8(
          }
 		 else
          {
-            if (ppLast)            // "?a*" doesn't find "...ab".
+            if (ppLast)            // "?a*" doesn't match "ab".
             {
                *ppLast = NULLPTR;
             }
@@ -6630,7 +6629,7 @@ uint8_t * WildFindUtf8(
       {
          if (!*pWild)
          {
-            if (ppLast)            // "*bc" finds "...abc".
+            if (ppLast)            // "*bc" matches "abc".
             {
                *ppLast = pTame;
                CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -6646,7 +6645,7 @@ uint8_t * WildFindUtf8(
          }
          else
          {
-            if (ppLast)            // "*bcd" doesn't find "...abc".
+            if (ppLast)            // "*bcd" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -6669,10 +6668,9 @@ uint8_t * WildFindUtf8(
 
 // Case-sensitive targeted wildcard search for length-limited content.
 //
-// Given length-limited UTF-8 content, and given a length-limited UTF-8 search 
-// pattern that includes at least one '*' wildcard and that can include '?' 
-// wildcards, searches the content for a match.  If a match is found, sets 
-// *ppFirst, *ppLast, and *ppTarget as follows:
+// Given UTF-8 content, and given a UTF-8 search pattern that can include 
+// '*' and '?' wildcards, searches the content for a match.  If a match is 
+// found, sets *ppFirst, *ppLast, and *ppTarget as follows:
 //
 // *ppFirst is given as the beginning of the content to search.  If a match 
 //    is found, *ppFirst will point to the location within the content where 
@@ -6681,9 +6679,9 @@ uint8_t * WildFindUtf8(
 //    match ends, and
 // *ppTarget will point to the location where the last wildcard-matching 
 //    portion of the content begins, i.e., the content corresponding to the 
-//    the last '*' wildcard in the search pattern.
+//    portion of the search pattern after the last '*' wildcard.
 //
-// Returns a pointer to the content corresponding to the first matching '*' 
+// Returns a pointer to the content corresponding to any first matching '*' 
 // wildcard in the search pattern.  If no match is found, or if no first 
 // wildcard is found, sets *ppFirst, *ppLast, and *ppTarget to NULLPTR and 
 // returns NULLPTR.
@@ -6781,11 +6779,11 @@ uint8_t * WildLenFindUtf8(
                   }
                }
 
-               if (*pSearchPattern)  // "?*?" doesn't find "a".
+               if (*pSearchPattern)  // "?*?" doesn't match "a".
                {
                    pTame = pTameMatch = pWildMatch = NULLPTR;
                }
-               else                // "*?" finds "a".
+               else                // "*" matches "a".
                {
                   CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
                }
@@ -6812,7 +6810,7 @@ uint8_t * WildLenFindUtf8(
          }
          else if (lenPattern <= iSearchPattern || !*pSearchPattern)
          {
-            if (ppTarget)          // "*" finds "a".
+            if (ppTarget)          // "*" matches "a".
             {
                *ppTarget = pTame;
             }
@@ -6909,7 +6907,7 @@ uint8_t * WildLenFindUtf8(
                {
                   if (lenPattern <= ++iWild)
                   {
-                     if (ppLast)   // "ab*" finds "...ab".
+                     if (ppLast)   // "ab*" matches "ab".
                      {
                         *ppLast = pTame;
                         CodePointBacktrackUtf8(
@@ -6926,7 +6924,7 @@ uint8_t * WildLenFindUtf8(
                   }
                }
 
-               if (ppLast)         // "*abcd" doesn't find "...abc".
+               if (ppLast)         // "abcd" doesn't match "abc".
                {
                   *ppLast = NULLPTR;
                }
@@ -6941,7 +6939,7 @@ uint8_t * WildLenFindUtf8(
             }
             else if (pWildMatch)
             {
-               if (ppLast)         // "*abc" finds "...abc".
+               if (ppLast)         // "*abc" matches "abc".
                {
                   *ppLast = pTame;
                   CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -6968,7 +6966,7 @@ uint8_t * WildLenFindUtf8(
          }
          else if (lenPattern <= iWild)
          {
-            if (pTameMatch)        // "a*c" doesn't find "...abcd".
+            if (pTameMatch)        // "abc" doesn't match "abcd".
             {
                pTame = pTameMatch;
                iTame = iTameMatch;
@@ -6998,7 +6996,7 @@ uint8_t * WildLenFindUtf8(
 
             if (!*pWild)
             {
-               if (ppTarget)       // "ab*" finds "...abc".
+               if (ppTarget)       // "ab*" matches "abc".
                {
                   *ppTarget = pTame;
                }
@@ -7025,7 +7023,7 @@ uint8_t * WildLenFindUtf8(
                {
                   if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                   {
-                     if (pTameMatch)  // "a*bc" doesn't find "...ab".
+                     if (pTameMatch)  // "a*bc" doesn't match "ab".
                      {
                         pTame = pTameMatch;
                         CodePointAdvanceUtf8((const uint8_t **) &pTame);
@@ -7048,7 +7046,7 @@ uint8_t * WildLenFindUtf8(
          }
          else if (!CodePointCompareUtf8(pWild, pTame) && *pWild != '?')
          {
-            if (pTameMatch)        // "*abc" doesn't find "...abd".
+            if (pTameMatch)        // "abc" doesn't match "abd".
             {
                pTame = pTameMatch;
                iTame = iTameMatch;
@@ -7060,7 +7058,7 @@ uint8_t * WildLenFindUtf8(
          }
          else if (!pTameMatch)
          {
-            pTameMatch = pTame;    // Got a prospective match.
+            pTameMatch = pTame;    // Got prospective match on search pattern.
             iTameMatch = iTame;
          }
 
@@ -7089,7 +7087,7 @@ uint8_t * WildLenFindUtf8(
          {
             if (lenPattern <= ++iWild)
             {
-               if (ppLast)         // "a*c*" finds "...abcd".
+               if (ppLast)         // "ab**c*" matches "abcd".
                {
                   *ppLast = pTame;
                   CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -7107,7 +7105,7 @@ uint8_t * WildLenFindUtf8(
 
          if (lenPattern <= iWild || !*pWild)
          {
-            if (ppTarget)          // "a*c" doesn't find "...abcd".
+            if (ppTarget)          // "a*c*" matches "abcd".
             {
                *ppTarget = pTame;
             }
@@ -7129,7 +7127,7 @@ uint8_t * WildLenFindUtf8(
 
          if (lenContent <= iTame || !*pTame)
          {
-            if (ppLast)            // "*bcd*" doesn't find "...abc".
+            if (ppLast)            // "*bcd*" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -7150,7 +7148,7 @@ uint8_t * WildLenFindUtf8(
             {
                if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                {
-                  if (pTameMatch)      // "a*b*c" doesn't find "...ab".
+                  if (pTameMatch)      // "a*b*c" doesn't match "ab".
                   {
                      pTame = pTameMatch;
                      iTame = iTameMatch;
@@ -7176,7 +7174,7 @@ uint8_t * WildLenFindUtf8(
          // The equivalent portion of the upper loop is really simple.
          if (lenContent <= iTame || !*pTame)
          {
-            if (ppLast)            // "*bc" doesn't find "...abcd".
+            if (ppLast)            // "*bc" doesn't match "abcd".
             {
                *ppLast = NULLPTR;
             }
@@ -7215,7 +7213,7 @@ uint8_t * WildLenFindUtf8(
                   {
                      CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
 
-                     if (ppLast)   // "a*?" finds "...abcd".
+                     if (ppLast)   // "a*?" matches "abcd".
                      {
                         *ppLast = pTame;
                      }
@@ -7236,14 +7234,14 @@ uint8_t * WildLenFindUtf8(
                      return pWildMatch;
                   }
 
-                  if (ppLast)      // "a*?d" finds "...abcd".
+                  if (ppLast)      // "a*?d" matches "abcd".
                   {
                      *ppLast = pTameSequence;
                   }
                }
                else
                {
-                  if (ppLast)      // "a*c*d" finds "...abcd".
+                  if (ppLast)      // "a*c*d" matches "abcd".
                   {
                      *ppLast = pTame;
                      CodePointBacktrackUtf8((const uint8_t **) ppLast, 
@@ -7296,7 +7294,7 @@ uint8_t * WildLenFindUtf8(
             {
                if (lenContent <= ++iTameSequence || !*pTameSequence)
                {
-                  if (ppLast)      // "*a*b" doesn't find "...ac".
+                  if (ppLast)      // "*a*b" doesn't match "ac".
                   {
                      *ppLast = NULLPTR;
                   }
@@ -7316,7 +7314,7 @@ uint8_t * WildLenFindUtf8(
          }
 		 else
          {
-            if (ppLast)            // "?a*" doesn't find "...ab".
+            if (ppLast)            // "?a*" doesn't match "ab".
             {
                *ppLast = NULLPTR;
             }
@@ -7336,7 +7334,7 @@ uint8_t * WildLenFindUtf8(
       {
          if (lenPattern <= iWild || !*pWild)
          {
-            if (ppLast)            // "*bc" finds "...abc".
+            if (ppLast)            // "*bc" matches "abc".
             {
                *ppLast = pTame;
                CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -7352,7 +7350,7 @@ uint8_t * WildLenFindUtf8(
          }
          else
          {
-            if (ppLast)            // "*bcd" doesn't find "...abc".
+            if (ppLast)            // "*bcd" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -7377,10 +7375,10 @@ uint8_t * WildLenFindUtf8(
 
 // Case-insensitive targeted wildcard search for null-terminated content.
 //
-// Given null-terminated UTF-8 content, and given a null-terminated UTF-8 
-// search pattern that includes at least one '*' wildcard and that can include 
-// '?' wildcards, searches the content for a case-insensitive match.  If a 
-// match is found, sets *ppFirst, *ppLast, and *ppTarget as follows:
+// Given UTF-8 content, and given a UTF-8 search pattern that can include 
+// '*' and '?' wildcards, case folds both the content and the search pattern 
+// greedily while seaching for a match.  If a match is found, sets *ppFirst, 
+// *ppLast, and *ppTarget as follows:
 //
 // *ppFirst is given as the beginning of the content to search.  If a match 
 //    is found, *ppFirst will point to the location within the content where 
@@ -7389,9 +7387,9 @@ uint8_t * WildLenFindUtf8(
 //    match ends, and
 // *ppTarget will point to the location where the last wildcard-matching 
 //    portion of the content begins, i.e., the content corresponding to the 
-//    the last '*' wildcard in the search pattern.
+//    portion of the search pattern after the last '*' wildcard.
 //
-// Returns a pointer to the content corresponding to the first matching '*' 
+// Returns a pointer to the content corresponding to any first matching '*' 
 // wildcard in the search pattern.  If no match is found, or if no first 
 // wildcard is found, sets *ppFirst, *ppLast, and *ppTarget to NULLPTR and 
 // returns NULLPTR.
@@ -7471,11 +7469,11 @@ uint8_t * WildCaseFindUtf8(
                   }
                }
 
-               if (*pSearchPattern)  // "?*?" doesn't find "a".
+               if (*pSearchPattern)  // "?*?" doesn't match "a".
                {
                    pTame = pTameMatch = pWildMatch = NULLPTR;
                }
-               else                // "*?" finds "a".
+               else                // "*" matches "a".
                {
                   CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
                }
@@ -7503,7 +7501,7 @@ uint8_t * WildCaseFindUtf8(
          }
          else if (!*pSearchPattern)
          {
-            if (ppTarget)          // "*" finds "a".
+            if (ppTarget)          // "*" matches "a".
             {
                *ppTarget = pTame;
             }
@@ -7594,7 +7592,7 @@ uint8_t * WildCaseFindUtf8(
                {
                   if (!(*(++pWild)))
                   {
-                     if (ppLast)   // "ab*" finds "...ab".
+                     if (ppLast)   // "ab*" matches "ab".
                      {
                         *ppLast = pTame;
                         CodePointBacktrackUtf8(
@@ -7611,7 +7609,7 @@ uint8_t * WildCaseFindUtf8(
                   }
                }
       
-               if (ppLast)         // "*abcd" doesn't find "...abc".
+               if (ppLast)         // "abcd" doesn't match "abc".
                {
                   *ppLast = NULLPTR;
                }
@@ -7626,7 +7624,7 @@ uint8_t * WildCaseFindUtf8(
             }
             else if (pWildMatch)
             {
-               if (ppLast)         // "*abc" finds "...abc".
+               if (ppLast)         // "*abc" matches "abc".
                {
                   *ppLast = pTame;
                   CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -7664,7 +7662,7 @@ uint8_t * WildCaseFindUtf8(
 
             if (!*pWild)
             {
-               if (ppTarget)       // "ab*" finds "...abc".
+               if (ppTarget)       // "ab*" matches "abc".
                {
                   *ppTarget = pTame;
                }
@@ -7691,7 +7689,7 @@ uint8_t * WildCaseFindUtf8(
                {
                   if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                   {
-                     if (pTameMatch)   // "a*bc" doesn't find "...ab".
+                     if (pTameMatch)   // "a*bc" doesn't match "ab".
                      {
                         pTame = pTameMatch;
                         CodePointAdvanceUtf8((const uint8_t **) &pTame);
@@ -7709,7 +7707,7 @@ uint8_t * WildCaseFindUtf8(
          }
          else if (!CodePointCaseCompareUtf8(pWild, pTame) && *pWild != '?')
          {
-            if (pTameMatch)            // "*abc" doesn't find "...abd".
+            if (pTameMatch)            // "abc" doesn't match "abd".
             {
                pTame = pTameMatch;
             }
@@ -7719,7 +7717,7 @@ uint8_t * WildCaseFindUtf8(
          }
          else if (!pTameMatch)
          {
-            pTameMatch = pTame;        // Got a prospective match.
+            pTameMatch = pTame;        // Got prospective match on search pattern.
          }
 
          // Everything's a match, so far.
@@ -7746,7 +7744,7 @@ uint8_t * WildCaseFindUtf8(
 
          if (!*pWild)
          {
-            if (ppTarget)          // "a*c*" finds "...abcd".
+            if (ppTarget)          // "a*c*" matches "abcd".
             {
                *ppTarget = pTame;
             }
@@ -7768,7 +7766,7 @@ uint8_t * WildCaseFindUtf8(
 
          if (!*pTame)
          {
-            if (ppLast)            // "*bcd*" doesn't find "...abc".
+            if (ppLast)            // "*bcd*" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -7789,7 +7787,7 @@ uint8_t * WildCaseFindUtf8(
             {
                if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                {
-                  if (pTameMatch)      // "a*b*c" doesn't find "...ab".
+                  if (pTameMatch)      // "a*b*c" doesn't match "ab".
                   {
                      pTame = pTameMatch;
                   }
@@ -7809,7 +7807,7 @@ uint8_t * WildCaseFindUtf8(
          // The equivalent portion of the upper loop is really simple.
          if (!*pTame)
          {
-            if (ppLast)            // "*bc" doesn't find "...abcd"..
+            if (ppLast)            // "*bc" doesn't match "abcd".
             {
                *ppLast = NULLPTR;
             }
@@ -7848,7 +7846,7 @@ uint8_t * WildCaseFindUtf8(
                   {
                      CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
 
-                     if (ppLast)   // "a*?" finds "...abcd".
+                     if (ppLast)   // "a*?" matches "abcd".
                      {
                         *ppLast = pTame;
                      }
@@ -7869,14 +7867,14 @@ uint8_t * WildCaseFindUtf8(
                      return pWildMatch;
                   }
 
-                  if (ppLast)      // "a*?d" finds "...abcd".
+                  if (ppLast)      // "a*?d" matches "abcd".
                   {
                      *ppLast = pTameSequence;
                   }
                }
                else
                {
-                  if (ppLast)      // "a*c*d" finds "...abcd".
+                  if (ppLast)      // "a*c*d" matches "abcd".
                   {
                      *ppLast = pTame;
                      CodePointBacktrackUtf8((const uint8_t **) ppLast, 
@@ -7926,7 +7924,7 @@ uint8_t * WildCaseFindUtf8(
             {
                if (!*pTameSequence)
                {
-                  if (ppLast)      // "*a*b" doesn't find "...ac".
+                  if (ppLast)      // "*a*b" doesn't match "ac".
                   {
                      *ppLast = NULLPTR;
                   }
@@ -7945,7 +7943,7 @@ uint8_t * WildCaseFindUtf8(
          }
 		 else
          {
-            if (ppLast)            // "?a*" doesn't find "...ab".
+            if (ppLast)            // "?a*" doesn't match "ab".
             {
                *ppLast = NULLPTR;
             }
@@ -7965,7 +7963,7 @@ uint8_t * WildCaseFindUtf8(
       {
          if (!*pWild)
          {
-            if (ppLast)            // "*bc" finds "...abc".
+            if (ppLast)            // "*bc" matches "abc".
             {
                *ppLast = pTame;
                CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -7981,7 +7979,7 @@ uint8_t * WildCaseFindUtf8(
          }
          else
          {
-            if (ppLast)            // "*bcd" doesn't find "...abc".
+            if (ppLast)            // "*bcd" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -8004,10 +8002,10 @@ uint8_t * WildCaseFindUtf8(
 
 // Case-insensitive targeted wildcard search for length-limited content.
 //
-// Given length-limited UTF-8 content, and given a length-limited UTF-8 search 
-// pattern that includes at least one '*' wildcard and that can include '?' 
-// wildcards, searches the content for a case-insensitive match.  If a match 
-// is found, sets *ppFirst, *ppLast, and *ppTarget as follows:
+// Given UTF-8 content, and given a UTF-8 search pattern that can include 
+// '*' and '?' wildcards, case folds both the content and the search pattern 
+// greedily while seaching for a match.  If a match is found, sets *ppFirst, 
+// *ppLast, and *ppTarget as follows:
 //
 // *ppFirst is given as the beginning of the content to search.  If a match 
 //    is found, *ppFirst will point to the location within the content where 
@@ -8016,9 +8014,9 @@ uint8_t * WildCaseFindUtf8(
 //    match ends, and
 // *ppTarget will point to the location where the last wildcard-matching 
 //    portion of the content begins, i.e., the content corresponding to the 
-//    the last '*' wildcard in the search pattern.
+//    portion of the search pattern after the last '*' wildcard.
 //
-// Returns a pointer to the content corresponding to the first matching '*' 
+// Returns a pointer to the content corresponding to any first matching '*' 
 // wildcard in the search pattern.  If no match is found, or if no first 
 // wildcard is found, sets *ppFirst, *ppLast, and *ppTarget to NULLPTR and 
 // returns NULLPTR.
@@ -8116,11 +8114,11 @@ uint8_t * WildLenCaseFindUtf8(
                   }
                }
 
-               if (*pSearchPattern)  // "?*?" doesn't find "a".
+               if (*pSearchPattern)  // "?*?" doesn't match "a".
                {
                    pTame = pTameMatch = pWildMatch = NULLPTR;
                }
-               else                // "*?" finds "a".
+               else                // "*" matches "a".
                {
                   CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
                }
@@ -8147,7 +8145,7 @@ uint8_t * WildLenCaseFindUtf8(
          }
          else if (lenPattern <= iSearchPattern || !*pSearchPattern)
          {
-            if (ppTarget)          // "*" finds "a".
+            if (ppTarget)          // "*" matches "a".
             {
                *ppTarget = pTame;
             }
@@ -8244,7 +8242,7 @@ uint8_t * WildLenCaseFindUtf8(
                {
                   if (lenPattern <= ++iWild)
                   {
-                     if (ppLast)   // "ab*" finds "...ab".
+                     if (ppLast)   // "ab*" matches "ab".
                      {
                         *ppLast = pTame;
                         CodePointBacktrackUtf8(
@@ -8261,7 +8259,7 @@ uint8_t * WildLenCaseFindUtf8(
                   }
                }
 
-               if (ppLast)         // "*abcd" doesn't find "...abc".
+               if (ppLast)         // "abcd" doesn't match "abc".
                {
                   *ppLast = NULLPTR;
                }
@@ -8276,7 +8274,7 @@ uint8_t * WildLenCaseFindUtf8(
             }
             else if (pWildMatch)
             {
-               if (ppLast)         // "*abc" finds "...abc".
+               if (ppLast)         // "*abc" matches "abc".
                {
                   *ppLast = pTame;
                   CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -8303,7 +8301,7 @@ uint8_t * WildLenCaseFindUtf8(
          }
          else if (lenPattern <= iWild)
          {
-            if (pTameMatch)        // "ab*" finds "...abc".
+            if (pTameMatch)        // "abc" doesn't match "abcd".
             {
                pTame = pTameMatch;
                iTame = iTameMatch;
@@ -8333,7 +8331,7 @@ uint8_t * WildLenCaseFindUtf8(
 
             if (!*pWild)
             {
-               if (ppTarget)       // "ab*" finds "...abc".
+               if (ppTarget)       // "ab*" matches "abc".
                {
                   *ppTarget = pTame;
                }
@@ -8360,7 +8358,7 @@ uint8_t * WildLenCaseFindUtf8(
                {
                   if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                   {
-                     if (pTameMatch)  // "a*bc" doesn't find "...ab".
+                     if (pTameMatch)  // "a*bc" doesn't match "ab".
                      {
                         pTame = pTameMatch;
                         CodePointAdvanceUtf8((const uint8_t **) &pTame);
@@ -8383,7 +8381,7 @@ uint8_t * WildLenCaseFindUtf8(
          }
          else if (!CodePointCaseCompareUtf8(pWild, pTame) && *pWild != '?')
          {
-            if (pTameMatch)        // "*abc" doesn't find "...abd".
+            if (pTameMatch)        // "abc" doesn't match "abd".
             {
                pTame = pTameMatch;
                iTame = iTameMatch;
@@ -8395,7 +8393,7 @@ uint8_t * WildLenCaseFindUtf8(
          }
          else if (!pTameMatch)
          {
-            pTameMatch = pTame;    // Got a prospective match.
+            pTameMatch = pTame;    // Got prospective match on search pattern.
             iTameMatch = iTame;
          }
 
@@ -8424,7 +8422,7 @@ uint8_t * WildLenCaseFindUtf8(
          {
             if (lenPattern <= ++iWild)
             {
-               if (ppLast)         // "a*c*" finds "...abcd".
+               if (ppLast)         // "ab**c*" matches "abcd".
                {
                   *ppLast = pTame;
                   CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -8442,7 +8440,7 @@ uint8_t * WildLenCaseFindUtf8(
 
          if (lenPattern <= iWild || !*pWild)
          {
-            if (ppTarget)          // "a*c*" finds "...abcd".
+            if (ppTarget)          // "a*c*" matches "abcd".
             {
                *ppTarget = pTame;
             }
@@ -8464,7 +8462,7 @@ uint8_t * WildLenCaseFindUtf8(
 
          if (lenContent <= iTame || !*pTame)
          {
-            if (ppLast)            // "*bcd*" doesn't find "...abc".
+            if (ppLast)            // "*bcd*" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }
@@ -8485,7 +8483,7 @@ uint8_t * WildLenCaseFindUtf8(
             {
                if (!CodePointAdvanceUtf8((const uint8_t **) &pTame))
                {
-                  if (pTameMatch)      // "a*b*c" doesn't find "...ab".
+                  if (pTameMatch)      // "a*b*c" doesn't match "ab".
                   {
                      pTame = pTameMatch;
                      iTame = iTameMatch;
@@ -8511,7 +8509,7 @@ uint8_t * WildLenCaseFindUtf8(
          // The equivalent portion of the upper loop is really simple.
          if (lenContent <= iTame || !*pTame)
          {
-            if (ppLast)            // "*bc" doesn't find "...abcd".
+            if (ppLast)            // "*bc" doesn't match "abcd".
             {
                *ppLast = NULLPTR;
             }
@@ -8550,7 +8548,7 @@ uint8_t * WildLenCaseFindUtf8(
                   {
                      CodePointBacktrackUtf8((const uint8_t **) &pTame, *ppFirst);
 
-                     if (ppLast)   // "a*?" finds "...abcd".
+                     if (ppLast)   // "a*?" matches "abcd".
                      {
                         *ppLast = pTame;
                      }
@@ -8571,14 +8569,14 @@ uint8_t * WildLenCaseFindUtf8(
                      return pWildMatch;
                   }
 
-                  if (ppLast)      // "a*?d" finds "...abcd".
+                  if (ppLast)      // "a*?d" matches "abcd".
                   {
                      *ppLast = pTameSequence;
                   }
                }
                else
                {
-                  if (ppLast)      // "a*c*d" finds "...abcd".
+                  if (ppLast)      // "a*c*d" matches "abcd".
                   {
                      *ppLast = pTame;
                      CodePointBacktrackUtf8((const uint8_t **) ppLast, 
@@ -8631,7 +8629,7 @@ uint8_t * WildLenCaseFindUtf8(
             {
                if (lenContent <= ++iTameSequence || !*pTameSequence)
                {
-                  if (ppLast)      // "*a*b" doesn't find "...ac".
+                  if (ppLast)      // "*a*b" doesn't match "ac".
                   {
                      *ppLast = NULLPTR;
                   }
@@ -8651,7 +8649,7 @@ uint8_t * WildLenCaseFindUtf8(
          }
 		 else
          {
-            if (ppLast)            // "?a*" doesn't find "...ab".
+            if (ppLast)            // "?a*" doesn't match "ab".
             {
                *ppLast = NULLPTR;
             }
@@ -8671,7 +8669,7 @@ uint8_t * WildLenCaseFindUtf8(
       {
          if (lenPattern <= iWild || !*pWild)
          {
-            if (ppLast)            // "*bc" finds "...abc".
+            if (ppLast)            // "*bc" matches "abc".
             {
                *ppLast = pTame;
                CodePointBacktrackUtf8((const uint8_t **) ppLast, *ppFirst);
@@ -8687,7 +8685,7 @@ uint8_t * WildLenCaseFindUtf8(
          }
          else
          {
-            if (ppLast)            // "*bcd" doesn't find "...abc".
+            if (ppLast)            // "*bcd" doesn't match "abc".
             {
                *ppLast = NULLPTR;
             }

@@ -51,7 +51,7 @@
 // next content is a terminating null.  PERFORMS NO UTF-8 VALIDATION OTHER
 // THAN NULL CHECKING.
 //
-inline int  CodePointAdvance(char **ppContent)
+int  CodePointAdvance(char **ppContent)
 {
 	*ppContent += (*(unsigned char *) *ppContent > 0) +
 	    ((*(unsigned char *) *ppContent > SINGLETON_LIMIT) && 
@@ -67,7 +67,7 @@ inline int  CodePointAdvance(char **ppContent)
 // Compares two UTF-8 code points.  Returns TRUE if the code points are 
 // identical.  Returns FALSE otherwise.  PERFORMS NO UTF-8 VALIDATION.
 //
-inline int  CodePointCompare(char *pContentA, char *pContentB)
+int  CodePointCompare(char *pContentA, char *pContentB)
 {
 	if (*pContentA != *pContentB)
 	{
@@ -97,7 +97,7 @@ inline int  CodePointCompare(char *pContentA, char *pContentB)
 // UTF-8 code point.  Returns TRUE if the code points are identical.  Returns 
 // FALSE otherwise.  PERFORMS NO UTF-8 VALIDATION.
 //
-inline int  CodePointAdvanceAndCompare(char *pContentA, char **ppContentB)
+int  CodePointAdvanceAndCompare(char *pContentA, char **ppContentB)
 {
 	*ppContentB += (*(unsigned char *) *ppContentB > 0) +
 		((*(unsigned char *) *ppContentB > SINGLETON_LIMIT) && 
