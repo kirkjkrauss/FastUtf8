@@ -1,22 +1,21 @@
-// C testcases for UTF-8-ready routines.
-//
-// Copyright 2026 Kirk J Krauss.  This is a Derivative Work based on 
-// material that is copyright 2025 Kirk J Krauss and available at
-//
-//     https://developforperformance.com/MatchingWildcardsInGoSwiftAndCpp.html
-// 
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-// 
-//     https://www.apache.org/licenses/LICENSE-2.0
-// 
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
+/* C testcases for UTF-8-ready routines. */
+ * 
+ * Copyright 2026 Kirk J Krauss.  This is a Derivative Work based on 
+ * material that is copyright 2025 Kirk J Krauss and available at 
+ * 
+ *     https://developforperformance.com/MatchingWildcardsInGoSwiftAndCpp.html 
+ *  
+ * Licensed under the Apache License, Version 2.0 (the "License"); 
+ * you may not use this file except in compliance with the License. 
+ * You may obtain a copy of the License at 
+ * 
+ *     https://www.apache.org/licenses/LICENSE-2.0 
+ * 
+ * Unless required by applicable law or agreed to in writing, software 
+ * distributed under the License is distributed on an "AS IS" BASIS, 
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. 
+ * See the License for the specific language governing permissions and 
+ * limitations under the License. */
 #if defined(_MSC_VER)
 #include <windows.h>
 #include <shlwapi.h>
@@ -26,7 +25,7 @@
 #define strdup _strdup
 #endif
 
-#if defined(_MSC_VER) && (_MSC_VER < 1600)  // Pre-C99
+#if defined(_MSC_VER) && (_MSC_VER < 1600)  /* Pre-C99 */
 typedef signed char        int8_t;
 typedef short              int16_t;
 typedef int                int32_t;
@@ -35,14 +34,14 @@ typedef unsigned char      uint8_t;
 typedef unsigned short     uint16_t;
 typedef unsigned int       uint32_t;
 typedef unsigned __int64   uint64_t;
-#else   // C99 or later
+#else   /* C99 or later */
 #include <stdint.h>
-#endif  // C99
+#endif  /* C99 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>    // For isspace()
+#include <ctype.h>    /* For isspace() */
 
 #if !defined(NULLPTR)
 #define NULLPTR (0)
@@ -57,13 +56,13 @@ typedef unsigned __int64   uint64_t;
 #endif
 
 #if __cplusplus < 201103L
-// Timings can't be arranged via cross-platform code with the legacy C build.
+/* Timings can't be arranged via cross-platform code with the legacy C build. */
 #define HIGH_RES_CLOCK_NOW (0)
 #define TIME_POINT int
 #define DURATION (uint64_t)
 #define COUNT 
 #define nullptr (0)
-// This definition of POW() is not accurate, just an oversimplistic stand-in.
+/* This definition of POW() is not accurate, just an oversimplistic stand-in. */
 #define POW(base, exp) (base * exp)
 #else 
 #define nullptr (0)
@@ -77,8 +76,7 @@ typedef unsigned __int64   uint64_t;
 #include "fastutf8.h"
 #include "fastwildcompare.h"
 
-// File-scope variables for low-latency accumulation of performance data.
-//
+/* File-scope variables for low-latency accumulation of performance data. */
 uint64_t  g_uModeA_AccumulatedTimeAscii;
 uint64_t  g_uModeB_AccumulatedTimeAscii;
 uint64_t  g_uModeA_AccumulatedTimeLenAscii;
@@ -92,31 +90,25 @@ int       g_iModeB_CallsUtf8vAscii;
 int       g_iModeA_CallsLenUtf8vLenAscii;
 int       g_iModeB_CallsLenUtf8vLenAscii;
 
-// File-scope flag set to TRUE in main() if any argument beginning with a 
-// 'w', 'p', or 'c' is passed in, or set to FALSE otherwise.
-//
+/* File-scope flag set to TRUE in main() if any argument beginning with a  */
+/* 'w', 'p', or 'c' is passed in, or set to FALSE otherwise. */
 int      g_bComparePerformance;
 int       g_iTestRepetitions;
 
-// Flag set for those test sets that comprise ASCII strings for performance 
-// comparison.
-//
+/* Flag set for those test sets that comprise ASCII strings for performance  */
+/* comparison. */
 int      g_bAccumulateFunctionTimes;
 
-// Value for an expected non-matching result.
+/* Value for an expected non-matching result. */
 size_t    g_noMatch = ~(size_t) 0;
 
-//
-// Calls to the UTF-8 routines under test are wrapped in code that compares 
-// expected results against actual results.  Each wrapper returns a passing 
-// result only if the call(s) get the expected outcomes.  Some of these 
-// wrappers also accumulate timings, along with counts of calls to the 
-// routines under test, for rollup once testing for a given set of UTF-8 
-// routines is complete.
-//
-
-// Validates UTF-8 content via the two validation routines.
-//
+/* Calls to the UTF-8 routines under test are wrapped in code that compares  */
+/* expected results against actual results.  Each wrapper returns a passing  */
+/* result only if the call(s) get the expected outcomes.  Some of these  */
+/* wrappers also accumulate timings, along with counts of calls to the  */
+/* routines under test, for rollup once testing for a given set of UTF-8  */
+/* routines is complete. */
+/* Validates UTF-8 content via the two validation routines. */
 int testvalidate(uint8_t *pContent, int *piCount, int bExpectedResult)
 {
    int bPassed = TRUE;
@@ -135,10 +127,9 @@ int testvalidate(uint8_t *pContent, int *piCount, int bExpectedResult)
    return bPassed;
 }
 
-// Produces UTF-8 content from 8-bit ASCII text via the two conversion 
-// routines.  Allocates a block to contain the converted form of any actual 
-// 8-bit content.
-//
+/* Produces UTF-8 content from 8-bit ASCII text via the two conversion  */
+/* routines.  Allocates a block to contain the converted form of any actual  */
+/* 8-bit content. */
 int testconvert(uint8_t *pContent, uint8_t **pConvertedContentA)
 {
    uint8_t *pConvertedContentB;
@@ -175,9 +166,8 @@ int testconvert(uint8_t *pContent, uint8_t **pConvertedContentA)
    return bPassed;
 }
 
-// Determines whether the code point at the given index matches the expected 
-// code point.
-//
+/* Determines whether the code point at the given index matches the expected */
+/* code point. */
 int testindex(uint8_t *pContent, int iIndex, uint32_t uExpectedCodePoint)
 {
    int bPassed = TRUE;
@@ -190,8 +180,7 @@ int testindex(uint8_t *pContent, int iIndex, uint32_t uExpectedCodePoint)
    return bPassed;
 }
 
-// Produces case-insensitive content via the included case folding routine.
-//
+/* Produces case-insensitive content via the included case folding routine. */
 int testtofolded(uint8_t *pContent, uint8_t *pExpectedContent)
 {
    uint8_t *pFoldedContent;
@@ -225,8 +214,7 @@ int testtofolded(uint8_t *pContent, uint8_t *pExpectedContent)
    return bPassed;
 }
 
-// Determines whether UTF-8 content comprises entirely 7-bit ASCII text.
-//
+/* Determines whether UTF-8 content comprises entirely 7-bit ASCII text. */
 int testisascii(uint8_t *pContent, int lenContent, int bExpectedResult)
 {
    int bPassed = TRUE;
@@ -244,22 +232,19 @@ int testisascii(uint8_t *pContent, int lenContent, int bExpectedResult)
    return bPassed;
 }
 
-// Copies UTF-8 content via the four included routines for that purpose:
-//
-//   CopyUtf8()
-//   LenCopyUtf8()
-//   DuplicateUtf8()
-//   LenDuplicateUtf8()
-//
-// Verifies that the copies match the original content.  Optionally collects 
-// performance timings against equivalent ASCII-only routines from the 
-// standard library.  For these timings, Mode A accumulates findings for 
-// *CopyUtf8() vs. str*cpy(), and Mode B accumulates findings for 
-// *DuplicateUtf8() vs. str*dup().
-//
+/* Copies UTF-8 content via the four included routines for that purpose: */
+/*   CopyUtf8() */
+/*   LenCopyUtf8() */
+/*   DuplicateUtf8() */
+/*   LenDuplicateUtf8() */
+/* Verifies that the copies match the original content.  Optionally collects */
+/* performance timings against equivalent ASCII-only routines from the */
+/* standard library.  For these timings, Mode A accumulates findings for */
+/* *CopyUtf8() vs. str*cpy(), and Mode B accumulates findings for */
+/* *DuplicateUtf8() vs. str*dup(). */
 int testcopyandduplicate(uint8_t *pContent, int lenContent)
 {
-   // Allocate blocks for use with *CopyUtf8().
+   /* Allocate blocks for use with *CopyUtf8(). */
    size_t sizeContent = 1 + SizeOfLenUtf8(pContent, lenContent);
    size_t strlenContent = 1 + strlen((char *) pContent);
    uint8_t *pContentCopyTerm = (uint8_t *) malloc(sizeContent);
@@ -267,7 +252,7 @@ int testcopyandduplicate(uint8_t *pContent, int lenContent)
 
    int bPassed = TRUE;
 
-   // Blocks for use with str*() and *DuplicateUtf8() are allocated as needed.
+   /* Blocks for use with str*() and *DuplicateUtf8() are allocated as needed. */
    uint8_t *pContentDuplicateTerm = nullptr;
    uint8_t *pContentDuplicateLen = nullptr;
    char *pAsciiCopyTerm = nullptr;
@@ -277,7 +262,7 @@ int testcopyandduplicate(uint8_t *pContent, int lenContent)
    TIME_POINT timeStart;
    TIME_POINT timeFinish;
 
-   // Verify that the results of strlen() and SizeOfLenUtf8() are a match.
+   /* Verify that the results of strlen() and SizeOfLenUtf8() are a match. */
    if (sizeContent != strlenContent)
    {
       if (pContentCopyTerm)
@@ -293,16 +278,16 @@ int testcopyandduplicate(uint8_t *pContent, int lenContent)
       return FALSE;
    }
 
-   // Null-terminated tests.
+   /* Null-terminated tests. */
    if (g_bAccumulateFunctionTimes)
    {
-      // Allocate blocks for use with str*cpy().
+      /* Allocate blocks for use with str*cpy(). */
       pAsciiCopyTerm = (char *) malloc(strlenContent);
       pAsciiCopyLen = (char *) malloc(strlenContent);
 
       if (pAsciiCopyTerm)
       {
-         // Get strcpy() timing.
+         /* Get strcpy() timing. */
          timeStart = HIGH_RES_CLOCK_NOW;
          pAsciiCopyTerm = strcpy(pAsciiCopyTerm, (char *) pContent);
          timeFinish = HIGH_RES_CLOCK_NOW;
@@ -310,7 +295,7 @@ int testcopyandduplicate(uint8_t *pContent, int lenContent)
               (DURATION(timeFinish - timeStart))COUNT;
       }
 
-      // Get strdup() timing.
+      /* Get strdup() timing. */
       timeStart = HIGH_RES_CLOCK_NOW;
       pAsciiDuplicateTerm = strdup((char *) pContent);
       timeFinish = HIGH_RES_CLOCK_NOW;
@@ -320,7 +305,7 @@ int testcopyandduplicate(uint8_t *pContent, int lenContent)
 
    if (pContentCopyTerm)
    {
-      // Get CopyUtf8() timing.
+      /* Get CopyUtf8() timing. */
       if (g_bAccumulateFunctionTimes)
       {
          timeStart = HIGH_RES_CLOCK_NOW;
@@ -337,7 +322,7 @@ int testcopyandduplicate(uint8_t *pContent, int lenContent)
       }
    }
 
-   // Get DuplicateUtf8() timing.
+   /* Get DuplicateUtf8() timing. */
    if (g_bAccumulateFunctionTimes)
    {
       timeStart = HIGH_RES_CLOCK_NOW;
@@ -362,7 +347,7 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
       }
    }
 
-   // Verify results for null-terminated tests.
+   /* Verify results for null-terminated tests. */
    if (!pContentCopyTerm || !pContentDuplicateTerm || 
        !CompareUtf8(pContent, pContentCopyTerm) || 
        !CompareUtf8(pContent, pContentDuplicateTerm))
@@ -370,10 +355,10 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
       bPassed = FALSE;
    }
 
-   // Length-limited tests.
+   /* Length-limited tests. */
    if (g_bAccumulateFunctionTimes)
    {
-      // Get strncpy() timing.
+      /* Get strncpy() timing. */
       if (pAsciiCopyLen)
       {   
          timeStart = HIGH_RES_CLOCK_NOW;
@@ -384,8 +369,8 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
               (DURATION(timeFinish - timeStart))COUNT;
       }
 
-      // Get strdup() timing.
-      // (There's no MSVC strndup() as of ver. 19.44.35209.)
+      /* Get strdup() timing. */
+      /* (There's no MSVC strndup() as of ver. 19.44.35209.) */
       timeStart = HIGH_RES_CLOCK_NOW;
       pAsciiDuplicateLen = strdup((char *) pContent);
       timeFinish = HIGH_RES_CLOCK_NOW;
@@ -395,7 +380,7 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
 
    if (pContentCopyLen)
    {
-      // Get LenCopyUtf8() timing.
+      /* Get LenCopyUtf8() timing. */
       if (g_bAccumulateFunctionTimes)
       {
          timeStart = HIGH_RES_CLOCK_NOW;
@@ -412,7 +397,7 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
       }
    }
 
-   // Get DuplicateUtf8() timing.
+   /* Get DuplicateUtf8() timing. */
    if (g_bAccumulateFunctionTimes)
    {
       timeStart = HIGH_RES_CLOCK_NOW;
@@ -437,7 +422,7 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
       }
    }
 
-   // Verify results for length-limited tests.
+   /* Verify results for length-limited tests. */
    if (!pContentCopyLen || !pContentDuplicateLen || 
        !LenCompareUtf8(pContent, pContentCopyLen, lenContent) || 
        !LenCompareUtf8(pContent, pContentDuplicateLen, lenContent))
@@ -445,7 +430,7 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
       bPassed = FALSE;
    }
 
-   // Dellocate the blocks used for these tests.
+   /* Dellocate the blocks used for these tests. */
    if (pAsciiCopyTerm)
    {
       free(pAsciiCopyTerm);
@@ -489,67 +474,59 @@ standard library.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n  And...\n\t\t%s\n",
    return bPassed;
 }
 
-// Separates token-delimited UTF-8 content, concatenates the separated 
-// portions so as to rebuild the content with single spaces where the tokens 
-// were, then slices the concatenated content (selects a substring), all via 
-// the routines for those purposes:
-//
-//   SeparateUtf8()
-//   LenSeparateUtf8()
-//   ConcatenateUtf8()
-//   LenConcatenateUtf8()
-//   SliceUtf8()
-//   LenSliceUtf8()
-//
-// Verifies that a selected slice of the recombined content matches a  
-// passed-in parameter comprising expected content, by calling CompareUtf8() 
-// or LenCompareUtf8().
-//
-// Optionally collects performance timings against equivalent ASCII-only 
-// routines including SeparateAscii(), provided with the FastUtf8 routines, 
-// and strcat() from the standard library.  For these timings, Mode A 
-// accumulates findings for... 
-//
-//  TrimUtf8() + SeparateUtf8() 
-//     vs. 
-//          TrimAscii() + SeparateAscii()  [ASCII implementation]
-//
-// ...and Mode B accumulates findings for... 
-//
-//  *ConcatenateUtf8() vs. str*cat()
-//
-// The closest ASCII-specific equivalent for *SliceUtf8() in C/C++ is 
-// strncpy(), for which performance comparisons are arranged against 
-// CopyUtf8() in the above function, not in this one.
-//
+/* Separates token-delimited UTF-8 content, concatenates the separated  */
+/* portions so as to rebuild the content with single spaces where the tokens  */
+/* were, then slices the concatenated content (selects a substring), all via  */
+/* the routines for those purposes: */
+/*   SeparateUtf8() */
+/*   LenSeparateUtf8() */
+/*   ConcatenateUtf8() */
+/*   LenConcatenateUtf8() */
+/*   SliceUtf8() */
+/*   LenSliceUtf8() */
+/* Verifies that a selected slice of the recombined content matches a   */
+/* passed-in parameter comprising expected content, by calling CompareUtf8()  */
+/* or LenCompareUtf8(). */
+/* Optionally collects performance timings against equivalent ASCII-only  */
+/* routines including SeparateAscii(), provided with the FastUtf8 routines,  */
+/* and strcat() from the standard library.  For these timings, Mode A  */
+/* accumulates findings for...  */
+/*  TrimUtf8() + SeparateUtf8()  */
+/*     vs.  */
+/*          TrimAscii() + SeparateAscii()  [ASCII implementation] */
+/* ...and Mode B accumulates findings for...  */
+/*  *ConcatenateUtf8() vs. str*cat() */
+/* The closest ASCII-specific equivalent for *SliceUtf8() in C/C++ is  */
+/* strncpy(), for which performance comparisons are arranged against  */
+/* CopyUtf8() in the above function, not in this one. */
 int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter, 
-                                     int iFirst, int iLast,  // slice indices
+                                     int iFirst, int iLast,  /* slice indices */
                                      int lenContent, uint8_t *pExpectedSlice)
 {
-   // Detokenized content gets rebuilt, via concatenation, into a buffer 
-   // allocated up front.  For performance comparison, create buffers for 
-   // both ASCII and UTF-8 content.
+   /* Detokenized content gets rebuilt, via concatenation, into a buffer  */
+   /* allocated up front.  For performance comparison, create buffers for  */
+   /* both ASCII and UTF-8 content. */
    size_t sizeBuf = 1 + SizeOfUtf8(pContent);
    char *pszDetokenizedAscii = g_bAccumulateFunctionTimes ? 
                           (char *) malloc(sizeBuf) : nullptr;
    uint8_t *pzDetokenizedUtf8 = (uint8_t *) malloc(sizeBuf);
 
-   // Rather than walk the inbound tokenized content itself, walk duplicates 
-   // that SeparateUtf8() and SeparateAscii() can modify.
+   /* Rather than walk the inbound tokenized content itself, walk duplicates  */
+   /* that SeparateUtf8() and SeparateAscii() can modify. */
    char *pszDuplicateAsciiBase = g_bAccumulateFunctionTimes ? 
                                      strdup((char *) pContent) : nullptr;
    char *pszDuplicateAscii = pszDuplicateAsciiBase;
    uint8_t *pzDuplicateUtf8Base = DuplicateUtf8(pContent);
    uint8_t *pzDuplicateUtf8 = pzDuplicateUtf8Base;
 
-   // For both the ASCII-specific and and UTF-8-ready code, results of 
-   // computation end up in string / content slices.
+   /* For both the ASCII-specific and and UTF-8-ready code, results of  */
+   /* computation end up in string / content slices. */
    char *pszSlice1 = (char *) malloc(1 + strlen((char *) pContent));
    char *pszSlice2 = nullptr;
-   uint8_t *pzSlice = nullptr;   // Allocated via call to *SliceUtf8().
+   uint8_t *pzSlice = nullptr;   /* Allocated via call to *SliceUtf8(). */
    int bPassed = TRUE;
 
-   // These variables are needed during steps along the way.
+   /* These variables are needed during steps along the way. */
    char    *pszAsciiPortion;
    uint8_t *pzUtf8Portion;
    size_t  sizeAscii;
@@ -559,12 +536,12 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
 
    if (!pszSlice1 || !pzDetokenizedUtf8 || !pzDuplicateUtf8)
    {
-      // Memory allocation failure.
+      /* Memory allocation failure. */
       return FALSE;
    }
    else
    {
-      // Initialize the new ASCII and UTF-8 buffers.
+      /* Initialize the new ASCII and UTF-8 buffers. */
       if (pszDetokenizedAscii)
       {
          pszDetokenizedAscii[0] = '\0';
@@ -574,11 +551,11 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
       sizeAscii = 0;
       bTopOfContent = TRUE;
 
-      // Concatenate tokenized content, a portion at a time, into the 
-      // buffers.
+      /* Concatenate tokenized content, a portion at a time, into the  */
+      /* buffers. */
       if (pszDuplicateAscii && pszDetokenizedAscii) do
       {
-         // Get SeparateAscii() + TrimAscii() timing.
+         /* Get SeparateAscii() + TrimAscii() timing. */
          timeStart = HIGH_RES_CLOCK_NOW;
          pszAsciiPortion = TrimAscii(SeparateAscii(&pszDuplicateAscii, 
                                                    (char *) pDelimiter));
@@ -592,7 +569,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
             {
                if (bTopOfContent)
                {
-                  // Get strncat() timing.
+                  /* Get strncat() timing. */
                   timeStart = HIGH_RES_CLOCK_NOW;
                   pszDetokenizedAscii = strncat(
                       pszDetokenizedAscii, pszAsciiPortion, 
@@ -604,7 +581,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                }
                else
                {
-                   // Get more strncat() timing.
+                   /* Get more strncat() timing. */
                    timeStart = HIGH_RES_CLOCK_NOW;
                    pszDetokenizedAscii = strncat(
                        pszDetokenizedAscii, " ", 
@@ -621,7 +598,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
             {
                if (bTopOfContent)
                {
-                  // Get strcat() timing.
+                  /* Get strcat() timing. */
                   timeStart = HIGH_RES_CLOCK_NOW;
                   pszDetokenizedAscii = strcat(
                                          pszDetokenizedAscii, pszAsciiPortion);
@@ -632,7 +609,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                }
                else
                {
-                   // Get more strcat() timing.
+                   /* Get more strcat() timing. */
                    timeStart = HIGH_RES_CLOCK_NOW;
                    pszDetokenizedAscii = strcat(
                                          pszDetokenizedAscii, " ");
@@ -650,7 +627,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
 
       if (pzDuplicateUtf8) do
       {
-         // Get SeparateUtf8() + TrimUtf8() timing [Mode A].
+         /* Get SeparateUtf8() + TrimUtf8() timing [Mode A]. */
          timeStart = HIGH_RES_CLOCK_NOW;
          pzUtf8Portion = TrimUtf8(SeparateUtf8(
                                       &pzDuplicateUtf8, pDelimiter));
@@ -665,7 +642,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
             {
                if (bTopOfContent)
                {
-                  // Get LenConcatenateUtf8() timing: Mode B with length check.
+                  /* Get LenConcatenateUtf8() timing: Mode B with length check. */
                   timeStart = HIGH_RES_CLOCK_NOW;
                   pzDetokenizedUtf8 = LenConcatenateUtf8(
                                         pzDetokenizedUtf8, sizeBuf, 
@@ -676,13 +653,13 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                   g_uModeB_AccumulatedTimeLenUtf8 += 
                          (DURATION(timeFinish - timeStart))COUNT;
         
-                  // Just called both strncat() and LenConcatenateUtf8().
+                  /* Just called both strncat() and LenConcatenateUtf8(). */
                   g_iModeB_CallsLenUtf8vLenAscii++;
                   bTopOfContent = FALSE;
                }
                else
                {
-                   // Get LenConcatenateUtf8() timing [Mode B with length check].
+                   /* Get LenConcatenateUtf8() timing [Mode B with length check]. */
                    timeStart = HIGH_RES_CLOCK_NOW;
                    pzDetokenizedUtf8 = LenConcatenateUtf8(
                                         pzDetokenizedUtf8, sizeBuf,
@@ -698,7 +675,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                    g_uModeB_AccumulatedTimeLenUtf8 +=
                          (DURATION(timeFinish - timeStart))COUNT;
         
-                   // Just called both strncat() and LenConcatenateUtf8() twice.
+                   /* Just called both strncat() and LenConcatenateUtf8() twice. */
                    g_iModeB_CallsLenUtf8vLenAscii += 2;
                }
             }
@@ -706,7 +683,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
             {
                if (bTopOfContent)
                {
-                  // Get ConcatenateUtf8() timing [Mode B with terminating null].
+                  /* Get ConcatenateUtf8() timing [Mode B with terminating null]. */
                   timeStart = HIGH_RES_CLOCK_NOW;
                   pzDetokenizedUtf8 = ConcatenateUtf8(
                                         pzDetokenizedUtf8, sizeBuf, 
@@ -715,13 +692,13 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                   g_uModeB_AccumulatedTimeUtf8 += 
                          (DURATION(timeFinish - timeStart))COUNT;
         
-                  // Just called both strcat() and ConcatenateUtf8().
+                  /* Just called both strcat() and ConcatenateUtf8(). */
                   g_iModeB_CallsUtf8vAscii++;
                   bTopOfContent = FALSE;
                }
                else
                {
-                  // Get more ConcatenateUtf8() timing.
+                  /* Get more ConcatenateUtf8() timing. */
                   timeStart = HIGH_RES_CLOCK_NOW;
                   pzDetokenizedUtf8 = ConcatenateUtf8(
                                         pzDetokenizedUtf8, 
@@ -733,7 +710,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                   g_uModeB_AccumulatedTimeUtf8 +=
                          (DURATION(timeFinish - timeStart))COUNT;
          
-                  // Just called both strcat() and ConcatenateUtf8() twice.
+                  /* Just called both strcat() and ConcatenateUtf8() twice. */
                   g_iModeB_CallsUtf8vAscii += 2;
                }
             }
@@ -757,22 +734,22 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
    {
       if (g_bAccumulateFunctionTimes)
       {
-         // Content separation or concatenation failure.
+         /* Content separation or concatenation failure. */
          bPassed = (sizeAscii != 0);
       }
    }
    else
    {
-      // Get a slice of each new buffer, comprising the specified number of 
-      // code points.  The first code blocks flesh out an ASCII version that 
-      // could serve for performance comparison, but this test presently 
-      // skips any actual comparison.
+      /* Get a slice of each new buffer, comprising the specified number of  */
+      /* code points.  The first code blocks flesh out an ASCII version that  */
+      /* could serve for performance comparison, but this test presently  */
+      /* skips any actual comparison. */
       if (g_bAccumulateFunctionTimes)
       {
          if (iFirst < 0)
          {
-            // The given index values are treated as offsets from the end 
-            // of the string.  Get the text based on them.
+            /* The given index values are treated as offsets from the end  */
+            /* of the string.  Get the text based on them. */
             sizeAscii = strlen((char *) pszDetokenizedAscii);
             pszSlice1 = strncpy(pszSlice1, 
                         pszDetokenizedAscii + sizeAscii + (size_t) iFirst, 
@@ -782,7 +759,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
          }
          else
          {
-            // Get the text between the first and last index.
+            /* Get the text between the first and last index. */
             pszSlice1 = strncpy(pszSlice1, 
                                pszDetokenizedAscii + (size_t) iFirst, 
                                (size_t) (iLast - iFirst));
@@ -799,11 +776,11 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
 
       if (g_bAccumulateFunctionTimes)
       {
-         // Invoke our ASCII slice routines to get the content between the first 
-         // and last index.
+         /* Invoke our ASCII slice routines to get the content between the first  */
+         /* and last index. */
          if (lenContent)
          {
-            // Select the content via the length-limited routine.
+            /* Select the content via the length-limited routine. */
             pszSlice2 = LenSliceAscii(
                       pszDetokenizedAscii, iFirst, iLast, lenContent);
 
@@ -812,7 +789,7 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
                if (!LenCompareUtf8(
                       (uint8_t *) pszSlice2, pExpectedSlice, lenContent))
                {
-                  // Mismatched slices.
+                  /* Mismatched slices. */
                   printf("testseparateconcatenateandslice(): mismatch with\
  calls to built-in ASCII functions.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n",
                 (char *) pExpectedSlice, (char *) pszSlice2);
@@ -822,15 +799,15 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
          }
          else
          {
-            // Select the content via the routine that checks for a 
-            // terminating null.
+            /* Select the content via the routine that checks for a  */
+            /* terminating null. */
             pszSlice2 = SliceAscii(pszDetokenizedAscii, iFirst, iLast);
 
             if (pszSlice2)
             {
                if (!CompareUtf8((uint8_t *) pszSlice2, pExpectedSlice))
                {
-                  // Mismatched slices.
+                  /* Mismatched slices. */
                   printf("testseparateconcatenateandslice(): mismatch with\
  calls to built-in ASCII functions.  Expected...\n\t\t%s\n  Got...\n\t\t%s\n",
                    (char *) pExpectedSlice, (char *) pszSlice2);
@@ -840,32 +817,32 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
          }
       }
 
-      // Get the UTF-8 content between the first and last index.
+      /* Get the UTF-8 content between the first and last index. */
       if (lenContent)
       {
-         // Select the content via the length-limited routine.
+         /* Select the content via the length-limited routine. */
          pzSlice = LenSliceUtf8(pzDetokenizedUtf8, iFirst, iLast, lenContent);
 
          if (pzSlice)
          {
             if (!LenCompareUtf8(pzSlice, pExpectedSlice, lenContent))
             {
-               // Mismatched slices.
+               /* Mismatched slices. */
                bPassed = FALSE;
             }
          }
       }
       else
       {
-         // Select the content via the routine that checks for a 
-         // terminating null.
+         /* Select the content via the routine that checks for a  */
+         /* terminating null. */
          pzSlice = SliceUtf8(pzDetokenizedUtf8, iFirst, iLast);
 
          if (pzSlice)
          {
             if (!CompareUtf8(pzSlice, pExpectedSlice))
             {
-               // Mismatched slices.
+               /* Mismatched slices. */
                bPassed = FALSE;
             }
          }
@@ -900,22 +877,19 @@ int testseparateconcatenateandslice(uint8_t *pContent, uint8_t *pDelimiter,
    return bPassed;
 }
 
-// Compares content via each included whole-string comparison routine:
-//
-//   CompareUtf8()
-//   CaseCompareUtf8()
-//   LenCompareUtf8()
-//   LenCaseCompareUtf8()
-//
-// Accumulates performance timimgs for these and for the similar standard 
-// library routines, for ASCII input.
-//
+/* Compares content via each included whole-string comparison routine: */
+/*   CompareUtf8() */
+/*   CaseCompareUtf8() */
+/*   LenCompareUtf8() */
+/*   LenCaseCompareUtf8() */
+/* Accumulates performance timimgs for these and for the similar standard  */
+/* library routines, for ASCII input. */
 int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent, 
                  int bCase, int bExpectedResult)
 {
-   size_t nSize;           // Size of longer inbound content, in bytes
-   size_t nSizeContentB;   // Size of content B
-   int    iCmp;            // str*cmp() result
+   size_t nSize;           /* Size of longer inbound content, in bytes */
+   size_t nSizeContentB;   /* Size of content B */
+   int    iCmp;            /* str*cmp() result */
    int   bPassed = TRUE;
    TIME_POINT timeStart;
    TIME_POINT timeFinish;
@@ -924,7 +898,7 @@ int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent,
    {
       if (bCase)
       {
-         // Null-terminated, case-insensitive test.
+         /* Null-terminated, case-insensitive test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -956,7 +930,7 @@ int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent,
       }
       else
       {
-         // Null-terminated, case-sensitive test.
+         /* Null-terminated, case-sensitive test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -991,7 +965,7 @@ int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent,
    {
       if (bCase)
       {
-         // Length-limited, case-insensitive test.
+         /* Length-limited, case-insensitive test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1027,7 +1001,7 @@ int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent,
       }
       else
       {
-         // Length-limited, case-sensitive test.
+         /* Length-limited, case-sensitive test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1064,7 +1038,7 @@ int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent,
 
    if (bPassed && lenContent)
    {
-      // Size-limited tests.
+      /* Size-limited tests. */
       nSize = SizeOfLenUtf8(pContentA, lenContent);
       nSizeContentB = SizeOfLenUtf8(pContentB, lenContent);
 
@@ -1094,18 +1068,15 @@ int testcompare(uint8_t *pContentA, uint8_t *pContentB, int lenContent,
    return bPassed;
 }
 
-// Compares content via each included substring comparison routine.
-//
-//   FindUtf8()
-//   CaseFindUtf8()
-//   LenFindUtf8()
-//   LenCaseFindUtf8()
-//   LenFindAscii()
-//   LenCaseFindAscii()
-//
-// Accumulates performance timimgs for these and for the similar standard 
-// library routines, for ASCII input.
-//
+/* Compares content via each included substring comparison routine. */
+/*   FindUtf8() */
+/*   CaseFindUtf8() */
+/*   LenFindUtf8() */
+/*   LenCaseFindUtf8() */
+/*   LenFindAscii() */
+/*   LenCaseFindAscii() */
+/* Accumulates performance timimgs for these and for the similar standard  */
+/* library routines, for ASCII input. */
 int testfind(uint8_t *pContent, uint8_t *pPattern, 
                       int lenContent, int lenSliceContent,
                       int bCase, int iExpectedOffset)
@@ -1121,7 +1092,7 @@ int testfind(uint8_t *pContent, uint8_t *pPattern,
    {
       if (bCase)
       {
-         // Null-terminated, case-insensitive (Mode B) test.
+         /* Null-terminated, case-insensitive (Mode B) test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1145,7 +1116,7 @@ int testfind(uint8_t *pContent, uint8_t *pPattern,
       }
       else
       {
-         // Null-terminated, case-sensitive (Mode A) test.
+         /* Null-terminated, case-sensitive (Mode A) test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1172,7 +1143,7 @@ int testfind(uint8_t *pContent, uint8_t *pPattern,
    {
       if (bCase)
       {
-         // Length-limited, case-insensitive (Mode B) test.
+         /* Length-limited, case-insensitive (Mode B) test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1199,7 +1170,7 @@ int testfind(uint8_t *pContent, uint8_t *pPattern,
       }
       else
       {
-         // Length-limited, case-sensitive (Mode A) test.
+         /* Length-limited, case-sensitive (Mode A) test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1251,17 +1222,14 @@ int testfind(uint8_t *pContent, uint8_t *pPattern,
    return bPassed;
 }
 
-// Compares a tame/wild content pair via each included routine for matching 
-// wildcards:
-//
-//   WildCompareUtf8()
-//   WildCaseCompareUtf8()
-//   WildLenCompareUtf8()
-//   WildLenCaseCompareUtf8()
-//
-// For ASCII strings, accumulates timings for performance comparison with the 
-// pre-existing FastWildCompare() routine for matching wildcards.
-//
+/* Compares a tame/wild content pair via each included routine for matching  */
+/* wildcards: */
+/*   WildCompareUtf8() */
+/*   WildCaseCompareUtf8() */
+/*   WildLenCompareUtf8() */
+/*   WildLenCaseCompareUtf8() */
+/* For ASCII strings, accumulates timings for performance comparison with the  */
+/* pre-existing FastWildCompare() routine for matching wildcards. */
 int testwildcompare(uint8_t *pTame, uint8_t *pWild, 
                       int lenTame, int lenWild,
                       int bCase, int bExpectedResult)
@@ -1274,7 +1242,7 @@ int testwildcompare(uint8_t *pTame, uint8_t *pWild,
    {
       if (bCase)
       {
-         // Null-terminated, case-insensitive test.
+         /* Null-terminated, case-insensitive test. */
          if (bExpectedResult != WildCaseCompareUtf8(pWild, pTame))
          {
             bPassed = FALSE;
@@ -1282,7 +1250,7 @@ int testwildcompare(uint8_t *pTame, uint8_t *pWild,
       }
       else
       {
-         // Null-terminated, case-sensitive test.
+         /* Null-terminated, case-sensitive test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1317,7 +1285,7 @@ int testwildcompare(uint8_t *pTame, uint8_t *pWild,
    {
       if (bCase)
       {
-         // Length-limited, case-insensitive test.
+         /* Length-limited, case-insensitive test. */
          if (bExpectedResult != WildLenCaseCompareUtf8(
                                       pWild, pTame, lenWild, lenTame))
          {
@@ -1326,7 +1294,7 @@ int testwildcompare(uint8_t *pTame, uint8_t *pWild,
       }
       else
       {
-         // Length-limited, case-sensitive test.
+         /* Length-limited, case-sensitive test. */
          if (g_bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1351,37 +1319,31 @@ int testwildcompare(uint8_t *pTame, uint8_t *pWild,
    return bPassed;
 }
 
-// Compares a content pair via each included routine for full-pattern-match 
-// search and for targeted wildcard search.
-//
-// When expectedTarget == g_noMatch (-1), an exact match is expected, not a 
-// wildcard match.  The test will verify results from these functions:
-//
-//   FindUtf8()
-//   CaseFindUtf8()
-//   LenFindUtf8()
-//   LenCaseFindUtf8()
-//   LenFindAscii()
-//   LenCaseFindAscii()
-// 
-// When expectedMatch == g_noMatch, neither a wildcard match nor an exact 
-// match is expected.
-//
-// When expectedMatch and expectedTarget are set to positive integers, the 
-// test will verify results from these functions:
-//
-//   WildFindUtf8()
-//   WildCaseFindUtf8()
-//   WildLenFindUtf8()
-//   WildLenCaseFindUtf8()
-//
-// Accumulates timings for performance rollups for ASCII tests.  The g_noMatch 
-// values for expectedMatch and bExpectedTarget apply to content without 
-// wildcards and are used to direct verification toward [Len][Case]FindUtf8() 
-// rather than toward Wild[Len][Case]FindUtf8().  Performance rollups 
-// nevertheless include the timings related to positive and negative findings 
-// from the functions under test.
-//
+/* Compares a content pair via each included routine for full-pattern-match  */
+/* search and for targeted wildcard search. */
+/* When expectedTarget == g_noMatch (-1), an exact match is expected, not a  */
+/* wildcard match.  The test will verify results from these functions: */
+/*   FindUtf8() */
+/*   CaseFindUtf8() */
+/*   LenFindUtf8() */
+/*   LenCaseFindUtf8() */
+/*   LenFindAscii() */
+/*   LenCaseFindAscii() */
+/*  */
+/* When expectedMatch == g_noMatch, neither a wildcard match nor an exact  */
+/* match is expected. */
+/* When expectedMatch and expectedTarget are set to positive integers, the  */
+/* test will verify results from these functions: */
+/*   WildFindUtf8() */
+/*   WildCaseFindUtf8() */
+/*   WildLenFindUtf8() */
+/*   WildLenCaseFindUtf8() */
+/* Accumulates timings for performance rollups for ASCII tests.  The g_noMatch  */
+/* values for expectedMatch and bExpectedTarget apply to content without  */
+/* wildcards and are used to direct verification toward [Len][Case]FindUtf8()  */
+/* rather than toward Wild[Len][Case]FindUtf8().  Performance rollups  */
+/* nevertheless include the timings related to positive and negative findings  */
+/* from the functions under test. */
 int testwildfind(uint8_t *pContent, uint8_t *pPattern, int lenContent, 
                   int lenPattern, size_t expectedFirst, size_t expectedLast, 
                   size_t expectedMatch, size_t expectedTarget, int bCase)
@@ -1401,7 +1363,7 @@ int testwildfind(uint8_t *pContent, uint8_t *pPattern, int lenContent,
    {
       if (bCase)
       {
-         // Null-terminated, case-insensitive test.
+         /* Null-terminated, case-insensitive test. */
          if (bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1489,7 +1451,7 @@ int testwildfind(uint8_t *pContent, uint8_t *pPattern, int lenContent,
       }
       else
       {
-         // Null-terminated, case-sensitive test.
+         /* Null-terminated, case-sensitive test. */
          if (bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1574,7 +1536,7 @@ int testwildfind(uint8_t *pContent, uint8_t *pPattern, int lenContent,
    {
       if (bCase)
       {
-         // Length-limited, case-insensitive test.
+         /* Length-limited, case-insensitive test. */
          if (bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1660,7 +1622,7 @@ int testwildfind(uint8_t *pContent, uint8_t *pPattern, int lenContent,
       }
       else
       {
-         // Length-limited, case-sensitive test.
+         /* Length-limited, case-sensitive test. */
          if (bAccumulateFunctionTimes)
          {
             timeStart = HIGH_RES_CLOCK_NOW;
@@ -1750,11 +1712,9 @@ int testwildfind(uint8_t *pContent, uint8_t *pPattern, int lenContent,
    return bPassed;
 }
 
-// Given content and a set of tokens, tests the following routines:
-//
-//   TokenFindUtf8()
-//   TokenLenFindUtf8()
-//
+/* Given content and a set of tokens, tests the following routines: */
+/*   TokenFindUtf8() */
+/*   TokenLenFindUtf8() */
 int testfindtoken(uint8_t *pContent, uint8_t *pTokenSet, 
                    int lenContent, int lenTokenSet, size_t expectedToken)
 {
@@ -1797,14 +1757,13 @@ int testfindtoken(uint8_t *pContent, uint8_t *pTokenSet,
    return bPassed;
 }
 
-// Tests that validate UTF-8 content and that convert 8-bit ASCII text to 
-// equivalent UTF-8 content involve these functions:
-//    ValidateUtf8()
-//    LenValidateUtf8()
-//    Convert8BitAsciiToUtf8()
-//    LenConvert8BitAsciiToUtf8()
-//    CompareUtf8()
-//
+/* Tests that validate UTF-8 content and that convert 8-bit ASCII text to  */
+/* equivalent UTF-8 content involve these functions: */
+/*    ValidateUtf8() */
+/*    LenValidateUtf8() */
+/*    Convert8BitAsciiToUtf8() */
+/*    LenConvert8BitAsciiToUtf8() */
+/*    CompareUtf8() */
 #define COUNT_ASCII 10
 #define COUNT_CHEROKEE 25
 #define COUNT_GREEK 40
@@ -1814,8 +1773,8 @@ int testfindtoken(uint8_t *pContent, uint8_t *pTokenSet,
 int testset_validateandconvert(void)
 {
    int iCountExtendedAscii = 0;
-   const int iExpectedCountExtendedAscii = 0;  // Because it's not valid UTF-8.
-   uint8_t zExtendedAscii[8] =                 // Actual array element count.
+   const int iExpectedCountExtendedAscii = 0;  /* Because it's not valid UTF-8. */
+   uint8_t zExtendedAscii[8] =                 /* Actual array element count. */
                { 0xBE, 0xF7, 0xBD, 0xAC, 0x3D, 0x7E, 0xD8, 0x00 };
    uint8_t *zConvertedExtendedAscii;
 
@@ -1841,8 +1800,8 @@ int testset_validateandconvert(void)
                "गते गते पारगते पारसंगते बोधि स्वाहा";
    uint8_t *zConvertedSanskrit;
 
-   // Test involving multiple=byte code points that contain bit sequences 
-   // identical to thouse found in certain single-byte code points.
+   /* Test involving multiple=byte code points that contain bit sequences  */
+   /* identical to thouse found in certain single-byte code points. */
    int iCountTricky = 7;
    const int iExpectedCountTricky = COUNT_TRICKY;
    uint8_t zTricky[1 + (4 * COUNT_TRICKY)] = "ḪؿꜪἪꜿ";   
@@ -1850,12 +1809,12 @@ int testset_validateandconvert(void)
 
    int bAllPassed = TRUE;
 
-   // Case with extended ASCII text.
+   /* Case with extended ASCII text. */
    bAllPassed &= testvalidate(/* pContent = */ zExtendedAscii, 
                               /* iCount = */ &iCountExtendedAscii, 
                               /* bExpectedResult = */ FALSE);
    
-   // Cases with valid UTF-8 content.
+   /* Cases with valid UTF-8 content. */
    bAllPassed &= testvalidate(zAscii, &iCountAscii, /* bExpectedResult = */ TRUE);
    bAllPassed &= testvalidate(zCherokee, &iCountCherokee, /* bExpectedResult = */ TRUE);
    bAllPassed &= testvalidate(zGreek, &iCountGreek, /* bExpectedResult = */ TRUE);
@@ -1873,7 +1832,7 @@ int testset_validateandconvert(void)
 
       if (bAllPassed)
       {
-         // Calls to testconvert() allocate the blocks returned by reference.
+         /* Calls to testconvert() allocate the blocks returned by reference. */
          bAllPassed &= testconvert(zExtendedAscii, &zConvertedExtendedAscii);
          bAllPassed &= testconvert(zAscii, &zConvertedAscii);
          bAllPassed &= testconvert(zCherokee, &zConvertedCherokee);
@@ -1955,24 +1914,22 @@ int testset_validateandconvert(void)
    return bAllPassed;
 }
 
-// Tests that case fold UTF-8 content, check as to whether content comprises 
-// entirely ASCII text, and copy and duplicate it, involve these functions:
-//    ToFoldedUtf8()
-//    Is7BitUtf8()
-//    IsLen7BitUtf8()
-//    CopyUtf8()
-//    LenCopyUtf8()
-//    DuplicateUtf8()
-//    LenDuplicateUtf8()
-//    IndexUtf8()
-//    CompareUtf8()
-//    LenCompareUtf8()
-//
-// The first set of tests involves 7-bit ASCII strings and includes code for 
-// performance comparison against C standard library functions.  Performance 
-// comparisons include *CopyUtf8() v. str*cpy() (Mode A) and *DuplicateUtf8() 
-// v. str*dup() (Mode B).
-//
+/* Tests that case fold UTF-8 content, check as to whether content comprises  */
+/* entirely ASCII text, and copy and duplicate it, involve these functions: */
+/*    ToFoldedUtf8() */
+/*    Is7BitUtf8() */
+/*    IsLen7BitUtf8() */
+/*    CopyUtf8() */
+/*    LenCopyUtf8() */
+/*    DuplicateUtf8() */
+/*    LenDuplicateUtf8() */
+/*    IndexUtf8() */
+/*    CompareUtf8() */
+/*    LenCompareUtf8() */
+/* The first set of tests involves 7-bit ASCII strings and includes code for  */
+/* performance comparison against C standard library functions.  Performance  */
+/* comparisons include *CopyUtf8() v. str*cpy() (Mode A) and *DuplicateUtf8()  */
+/* v. str*dup() (Mode B). */
 #define COUNT_A 13
 #define COUNT_B 75
 #define COUNT_C 67
@@ -1987,7 +1944,7 @@ int testset_validateandconvert(void)
 
 int testset_foldcopyandduplicate_ascii(void)
 {
-   // 7-bit ASCII tests.
+   /* 7-bit ASCII tests. */
    const int lenAsciiA = COUNT_A;
    uint8_t szAsciiA[1 + COUNT_A] = "Hello, World!";
    const int lenAsciiB = COUNT_B;
@@ -2007,7 +1964,7 @@ int testset_foldcopyandduplicate_ascii(void)
    uint8_t szAsciiG[1 + COUNT_G] = "[] == ![]";
    const int lenAsciiH = COUNT_H;
    uint8_t szAsciiH[1 + COUNT_H] = 
-         "weer goin duhSIVILEYEzum";  // From "ygUDuh" by e.e. cummings (1944)
+         "weer goin duhSIVILEYEzum";  /* From "ygUDuh" by e.e. cummings (1944) */
    const int lenAsciiI = COUNT_I;
    uint8_t szAsciiI[1 + COUNT_I] = "yEt mORe MiXeD UpPeR anD lOwEr cAsE";
    const int lenAsciiJ = COUNT_J;
@@ -2019,7 +1976,7 @@ int testset_foldcopyandduplicate_ascii(void)
 
    if (g_bAccumulateFunctionTimes)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -2027,7 +1984,7 @@ int testset_foldcopyandduplicate_ascii(void)
       nReps = 1;
    }
 
-   // Verify that the 7-bit ASCII strings check out.
+   /* Verify that the 7-bit ASCII strings check out. */
    bAllPassed &= testisascii(szAsciiA, lenAsciiA, TRUE);
    bAllPassed &= testisascii(szAsciiB, lenAsciiB, TRUE);
    bAllPassed &= testisascii(szAsciiC, lenAsciiC, TRUE);
@@ -2042,7 +1999,7 @@ int testset_foldcopyandduplicate_ascii(void)
 
    if (bAllPassed)
    {
-      // Verify indexing for the 7-bit ASCII strings.
+      /* Verify indexing for the 7-bit ASCII strings. */
       bAllPassed &= testindex(szAsciiA, 7, (uint32_t) 'W');
       bAllPassed &= testindex(szAsciiB, 15, (uint32_t) 'W');
       bAllPassed &= testindex(szAsciiC, 0, (uint32_t) 'W');
@@ -2057,7 +2014,7 @@ int testset_foldcopyandduplicate_ascii(void)
 
       if (bAllPassed)
       {
-         // Verify case folding for short strings and single ASCII code points.
+         /* Verify case folding for short strings and single ASCII code points. */
          bAllPassed &= testtofolded((uint8_t *) "r", (uint8_t *) "r");
          bAllPassed &= testtofolded((uint8_t *) "R", (uint8_t *) "r");
          bAllPassed &= testtofolded((uint8_t *) "aaa", (uint8_t *) "aaa");
@@ -2073,8 +2030,8 @@ int testset_foldcopyandduplicate_ascii(void)
 
          if (bAllPassed)
          {
-            // Verify copy / duplicate functionality for the 7-bit ASCII 
-            // strings.
+            /* Verify copy / duplicate functionality for the 7-bit ASCII  */
+            /* strings. */
             while (nReps--)
             {
                bAllPassed &= testcopyandduplicate(szAsciiA, lenAsciiA);
@@ -2118,9 +2075,8 @@ int testset_foldcopyandduplicate_ascii(void)
 }
 
 
-// Internationalized tests for case-insensitive code point conversion and for 
-// UTF-8 content replication functions.
-//
+/* Internationalized tests for case-insensitive code point conversion and for  */
+/* UTF-8 content replication functions. */
 #define COUNT_CASE_CHEROKEE 25
 #define COUNT_CASE_GREEK 40
 #define COUNT_CASE_SANSKRIT 35
@@ -2140,7 +2096,7 @@ int testset_foldcopyandduplicate_ascii(void)
 
 int testset_foldcopyandduplicate_utf8(void)
 {
-   // A few unicameral or lowercase tests.
+   /* A few unicameral or lowercase tests. */
    const int lenCherokee = COUNT_CASE_CHEROKEE;
    uint8_t zCherokee[1 + (4 * COUNT_CASE_CHEROKEE)] = "ᎤᏁᏝᏅᎯ ᎤᏓᏁᏗ ᎬᏩᏂᏐᎢ ᏂᎦᏓ ᎠᏂᎷᎩ";
    const int lenGreek = COUNT_CASE_GREEK;
@@ -2155,29 +2111,29 @@ int testset_foldcopyandduplicate_utf8(void)
    const int lenAramaic = COUNT_CASE_ARAMAIC;
    uint8_t zAramaic[1 + (4 * COUNT_CASE_ARAMAIC)] = 
             "הָכָא יִתְמַצֵּא מִלּוּתָא דְּסִיּוּן יַעֲקֹב מִן אַרִימַתְיָא. דִּי הוּא גִּבּוֹר וְטָהוֹר בְּרוּחָא יִמְצָא גְּלִיּוֹן קָדִישׁ בְּטוּרָא דְּאֲרָרְגָּה.";
-             // Based on _Monty Python and the Holy Grail_, script by Graham 
-             // Chapman, John Cleese, and Eric Idle (1975)
+             /* Based on _Monty Python and the Holy Grail_, script by Graham  */
+             /* Chapman, John Cleese, and Eric Idle (1975) */
 
-   // Tests with symbols / emoji.
+   /* Tests with symbols / emoji. */
    const int lenSymbolsA = COUNT_CASE_SYMBOLSA;
-                                               // The "Lenny Face", creator unknown
+                                               /* The "Lenny Face", creator unknown */
    uint8_t zSymbolsA[1 + (4 * COUNT_CASE_SYMBOLSA)] = "( ͡° ͜ʖ ͡°)";
    const int lenSymbolsB = COUNT_CASE_SYMBOLSB;
    uint8_t zSymbolsB[1 + (4 * COUNT_CASE_SYMBOLSB)] = "ʚïɞ✧🦢🌿𓍊⋇𓋼𓍊.✧🍄✧.𓍊𓋼⋇𓍊🌿🦢✧ʚïɞ";
    const int lenEmoji = COUNT_CASE_EMOJI;
    uint8_t zEmoji[1 + (4 * COUNT_CASE_EMOJI)] = "🙃";
 
-   // Test involving multiple=byte code points that contain bit sequences 
-   // identical to thouse found in certain single-byte code points.
+   /* Test involving multiple=byte code points that contain bit sequences  */
+   /* identical to thouse found in certain single-byte code points. */
    const int lenTricky = COUNT_CASE_TRICKY;
    uint8_t zTricky[1 + (4 * COUNT_CASE_TRICKY)] = "ḪؿꜪἪꜿ";
 
-   // Test with mixed 1-, 2-, 3-, and 4-byte code points.
+   /* Test with mixed 1-, 2-, 3-, and 4-byte code points. */
    const int lenMixedCodePoints = COUNT_CASE_MIXED;
    uint8_t zMixedCodePoints[1 + (4 * COUNT_CASE_MIXED)] = 
             "𓅓ß𐑄^ᛋ𐑉ƒ`🤫🧏ᛋ♅ ∽🚀𓇀ꙮ🍓🢇ʤʡ🦄௵🌚 ☪☮🕉✡☤☯✝";
 
-   // Tests with mixed case.
+   /* Tests with mixed case. */
    const int lenMixedCaseGreek = COUNT_CASE_MIXED_GREEK;
    uint8_t zMixedCaseGreek[1 + (4 * COUNT_CASE_MIXED_GREEK)] = 
             "Ἡμετέρα φύσις αἱ καθ' ἕξιν πράξεις ἐστί. Ἀριστεία οὖν ἕξις (ἐστί)";
@@ -2199,7 +2155,7 @@ int testset_foldcopyandduplicate_utf8(void)
 
    int bAllPassed = TRUE;
 
-   // Verify that what's not 7-bit ASCII is recognized as such.
+   /* Verify that what's not 7-bit ASCII is recognized as such. */
    bAllPassed &= testisascii(zCherokee, lenCherokee, FALSE);
    bAllPassed &= testisascii(zGreek, lenGreek, FALSE);
    bAllPassed &= testisascii(zSanskrit, lenSanskrit, FALSE);
@@ -2219,7 +2175,7 @@ int testset_foldcopyandduplicate_utf8(void)
 
    if (bAllPassed)
    {
-      // Verify indexing for the internationalized strings.
+      /* Verify indexing for the internationalized strings. */
       bAllPassed &= testindex(zCherokee, 14, (uint32_t) 'Ꮠ');
       bAllPassed &= testindex(zGreek, 39, (uint32_t) 'α');
       bAllPassed &= testindex(zSanskrit, 4, (uint32_t) 'ग');
@@ -2239,7 +2195,7 @@ int testset_foldcopyandduplicate_utf8(void)
 
       if (bAllPassed)
       {
-         // Verify case folding for some code points from the above strings.
+         /* Verify case folding for some code points from the above strings. */
          bAllPassed &= testtofolded((uint8_t *) "Φ", (uint8_t *) "φ");
          bAllPassed &= testtofolded((uint8_t *) "Ж", (uint8_t *) "ж");
          bAllPassed &= testtofolded((uint8_t *) "Ⱎ", (uint8_t *) "ⱎ");
@@ -2260,8 +2216,8 @@ int testset_foldcopyandduplicate_utf8(void)
 
          if (bAllPassed)
          {
-            // Verify copy / duplicate functionality for the 
-            // internationalized content.
+            /* Verify copy / duplicate functionality for the  */
+            /* internationalized content. */
             bAllPassed &= testcopyandduplicate(zCherokee, lenCherokee);
             bAllPassed &= testcopyandduplicate(zGreek, lenGreek);
             bAllPassed &= testcopyandduplicate(zSanskrit, lenSanskrit);
@@ -2313,20 +2269,17 @@ int testset_foldcopyandduplicate_utf8(void)
    return bAllPassed;
 }
 
-//
-// Tests that concatenate, separate, tokenize, and slice UTF-8 content 
-// involve these functions:
-//    ConcatenateUtf8()
-//    LenConcatenateUtf8()
-//    SeparateUtf8()
-//    LenSeparateUtf8()
-//    SliceUtf8()
-//    LenSliceUtf8()
-//
-// This first test set involves 7-bit ASCII strings and includes code for 
-// performance comparison of SeparateUtf8() vs. SeparateAscii() (Mode A) and 
-// *ConcatenateUtf8() vs. str*cat() (Mode B).
-//
+/* Tests that concatenate, separate, tokenize, and slice UTF-8 content  */
+/* involve these functions: */
+/*    ConcatenateUtf8() */
+/*    LenConcatenateUtf8() */
+/*    SeparateUtf8() */
+/*    LenSeparateUtf8() */
+/*    SliceUtf8() */
+/*    LenSliceUtf8() */
+/* This first test set involves 7-bit ASCII strings and includes code for  */
+/* performance comparison of SeparateUtf8() vs. SeparateAscii() (Mode A) and  */
+/* *ConcatenateUtf8() vs. str*cat() (Mode B). */
 #define COUNT_SEP_A 45
 #define COUNT_SEP_B 46
 #define COUNT_SEP_C 18
@@ -2337,7 +2290,7 @@ int testset_foldcopyandduplicate_utf8(void)
 
 int testset_separateconcatenateandslice_ascii(void)
 {
-   // 7-bit ASCII tests.
+   /* 7-bit ASCII tests. */
    const int lenAsciiA = COUNT_SEP_A;
    uint8_t szAsciiA[1 + COUNT_SEP_A] = 
              "what,do,we,do,with,a,comma-separated,list?";
@@ -2377,15 +2330,15 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
  ium | 116 Livermorium | 117 Tennessine | 118 Oganesso";
    const int lenAsciiG = COUNT_SEP_G;
    uint8_t szAsciiG[1 + COUNT_SEP_G] =
-             "BR5-49";             // It won't break down on ya.  Guaranteed.
+             "BR5-49";             /* It won't break down on ya.  Guaranteed. */
 
-   const int iRelyNull = 0;  // Rely on null string terminators.
+   const int iRelyNull = 0;  /* Rely on null string terminators. */
    int bAllPassed = TRUE;
    int  nReps;
 
    if (g_bAccumulateFunctionTimes)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -2395,7 +2348,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
 
    while (nReps--)
    {
-      // what,do,we,do,with,a,comma-separated,list?
+      /* what,do,we,do,with,a,comma-separated,list? */
       bAllPassed &= testseparateconcatenateandslice(szAsciiA, 
            /* pDelimiter = */ (uint8_t *) ",", /* iFirst = */ 21, /* iLast = */ 41, 
            /* lenContent = */ iRelyNull, 
@@ -2405,7 +2358,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
            /* lenContent = */ 42, 
            /* pExpectedSlice = */ (uint8_t *) "comma-separated list");
 
-      // Back on Times Square, Dreaming of Times Square
+      /* Back on Times Square, Dreaming of Times Square */
       bAllPassed &= testseparateconcatenateandslice(szAsciiB, 
            /* pDelimiter = */ (uint8_t *) ",", /* iFirst = */ 0, /* iLast = */ 4, 
            /* lenContent = */ iRelyNull, 
@@ -2421,7 +2374,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
            /* lenContent = */ iRelyNull, 
            /* pExpectedSlice = */ (uint8_t *) "Square");
 
-      // ;;Separate;this.;;
+      /* ;;Separate;this.;; */
       bAllPassed &= testseparateconcatenateandslice(szAsciiC, 
            /* pDelimiter = */ (uint8_t *) ";", /* iFirst = */ 11, /* iLast = */ 15, 
            /* lenContent = */ iRelyNull, 
@@ -2440,7 +2393,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
            /* pDelimiter = */ (uint8_t *) ";", /* iFirst = */ -6, /* iLast = */ -2, 
            /* lenContent = */ 17, /* pExpectedSlice = */ (uint8_t *) "this");
 
-      // it's'as'easy'to'learn'as'your'Alif'Daali'Laam'Miim'Ba!
+      /* it's'as'easy'to'learn'as'your'Alif'Daali'Laam'Miim'Ba! */
       bAllPassed &= testseparateconcatenateandslice(szAsciiD, 
            /* pDelimiter = */ (uint8_t *) "\'", /* iFirst = */ 3, /* iLast = */ 4, 
            /* lenContent = */ iRelyNull, 
@@ -2463,7 +2416,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
            /* pDelimiter = */ (uint8_t *) "\'", /* iFirst = */ -51, /* iLast = */ -47, 
            /* lenContent = */ 54, /* pExpectedSlice = */ (uint8_t *) "s as");
 
-      // 6
+      /* 6 */
       bAllPassed &= testseparateconcatenateandslice(szAsciiE, 
            /* pDelimiter = */ (uint8_t *) ";", /* iFirst = */ 0, /* iLast = */ 1, 
            /* lenContent = */ iRelyNull, 
@@ -2479,7 +2432,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
            /* pDelimiter = */ (uint8_t *) ";", /* iFirst = */ -1, /* iLast = */ 0, 
            /* lenContent = */ 1, /* pExpectedSlice = */ (uint8_t *) "6");
         
-// 1 Hydrogen | 2 Helium | 3 Lithium | 4 Beryllium | 5 Boron | 6 Carbon | 7 Nitrogen | 8 Oxygen | 9 Fluorine | 10 Neon | 11 Sodium | 12 Magnesium | 13 Aluminium | 14 Silicon | 15 Phosphorus | 16 Sulfur | 17 Chlorine | 18 Argon | 19 Potassium | 20 Calcium | 21 Scandium | 22 Titanium | 23 Vanadium | 24 Chromium | 25 Manganese | 26 Iron | 27 Cobalt | 28 Nickel | 29 Copper | 30 Zinc | 31 Gallium | 32 Germanium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Strontium | 39 Yttrium | 40 Zirconium | 41 Niobium | 42 Molybdenum | 43 Technetium | 44 Ruthenium | 45 Rhodium | 46 Palladium | 47 Silver | 48 Cadmium | 49 Indium | 50 Tin | 51 Antimony | 52 Tellurium | 53 Iodine | 54 Xenon | 55 Cesium | 56 Barium | 57 Lanthanum | 58 Cerium | 59 Praseodymium | 60 Neodymium | 61 Promethium | 62 Samarium | 63 Europium | 64 Gadolinium | 65 Terbium | 66 Dysprosium | 67 Holmium | 68 Erbium | 69 Thulium | 70 Ytterbium | 71 Lutetium | 72 Hafnium | 73 Tantalum | 74 Tungsten | 75 Rhenium | 76 Osmium | 77 Iridium | 78 Platinum | 79 Gold | 80 Mercury | 81 Thallium | 82 Lead | 83 Bismuth | 84 Polonium | 85 Astatine | 86 Radon | 87 Francium | 88 Radium | 89 Actinium | 90 Thorium | 91 Protactinium | 92 Uranium | 93 Neptunium | 94 Plutonium | 95 Americium | 96 Curium | 97 Berkelium | 98 Californium | 99 Einsteinium | 100 Fermium | 101 Mendelevium | 102 Nobelium | 103 Lawrencium | 104 Rutherfordium | 105 Dubnium | 106 Seaborgium | 107 Bohrium | 108 Hassium | 109 Meitnerium | 110 Darmstadtium | 111 Roentgenium | 112 Copernicium | 113 Nihonium | 114 Flerovium | 115 Moscovium | 116 Livermorium | 117 Tennessine | 118 Oganesso
+/* 1 Hydrogen | 2 Helium | 3 Lithium | 4 Beryllium | 5 Boron | 6 Carbon | 7 Nitrogen | 8 Oxygen | 9 Fluorine | 10 Neon | 11 Sodium | 12 Magnesium | 13 Aluminium | 14 Silicon | 15 Phosphorus | 16 Sulfur | 17 Chlorine | 18 Argon | 19 Potassium | 20 Calcium | 21 Scandium | 22 Titanium | 23 Vanadium | 24 Chromium | 25 Manganese | 26 Iron | 27 Cobalt | 28 Nickel | 29 Copper | 30 Zinc | 31 Gallium | 32 Germanium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Strontium | 39 Yttrium | 40 Zirconium | 41 Niobium | 42 Molybdenum | 43 Technetium | 44 Ruthenium | 45 Rhodium | 46 Palladium | 47 Silver | 48 Cadmium | 49 Indium | 50 Tin | 51 Antimony | 52 Tellurium | 53 Iodine | 54 Xenon | 55 Cesium | 56 Barium | 57 Lanthanum | 58 Cerium | 59 Praseodymium | 60 Neodymium | 61 Promethium | 62 Samarium | 63 Europium | 64 Gadolinium | 65 Terbium | 66 Dysprosium | 67 Holmium | 68 Erbium | 69 Thulium | 70 Ytterbium | 71 Lutetium | 72 Hafnium | 73 Tantalum | 74 Tungsten | 75 Rhenium | 76 Osmium | 77 Iridium | 78 Platinum | 79 Gold | 80 Mercury | 81 Thallium | 82 Lead | 83 Bismuth | 84 Polonium | 85 Astatine | 86 Radon | 87 Francium | 88 Radium | 89 Actinium | 90 Thorium | 91 Protactinium | 92 Uranium | 93 Neptunium | 94 Plutonium | 95 Americium | 96 Curium | 97 Berkelium | 98 Californium | 99 Einsteinium | 100 Fermium | 101 Mendelevium | 102 Nobelium | 103 Lawrencium | 104 Rutherfordium | 105 Dubnium | 106 Seaborgium | 107 Bohrium | 108 Hassium | 109 Meitnerium | 110 Darmstadtium | 111 Roentgenium | 112 Copernicium | 113 Nihonium | 114 Flerovium | 115 Moscovium | 116 Livermorium | 117 Tennessine | 118 Oganesso */
       bAllPassed &= testseparateconcatenateandslice(szAsciiF, 
            /* pDelimiter = */ (uint8_t *) "|", /* iFirst = */ 1084, /* iLast = */ 1090, 
            /* lenContent = */ iRelyNull, 
@@ -2495,7 +2448,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
            /* pDelimiter = */ (uint8_t *) "|", /* iFirst = */ -327, /* iLast = */ -321, 
            /* lenContent = */ 1636, /* pExpectedSlice = */ (uint8_t *) "Curium");
 
-      // BR5-49
+      /* BR5-49 */
       bAllPassed &= testseparateconcatenateandslice(szAsciiG, 
            /* pDelimiter = */ (uint8_t *) ",", /* iFirst = */ 0, /* iLast = */ 6, 
            /* lenContent = */ iRelyNull, 
@@ -2524,8 +2477,7 @@ ium | 33 Arsenic | 34 Selenium | 35 Bromine | 36 Krypton | 37 Rubidium | 38 Stro
    return bAllPassed;
 }
 
-// Internationalized tests for content separation, concatenation, and slicing.
-//
+/* Internationalized tests for content separation, concatenation, and slicing. */
 #define COUNT_THAI 340
 #define COUNT_SUMERIAN 23
 #define COUNT_PHOENICIAN 21
@@ -2542,20 +2494,20 @@ int testset_separateconcatenateandslice_utf8(void)
         "ในทางพุทธศาสนา ผู้ตื่นรู้ , คือผู้ที่หลุดพ้นจากวัฏสงสารและกิเลสทั้งปวง ทำให้จิตใจดำรงอยู่ใ\
        นความบริสุทธิ์และอิสระสูงสุด การปรับเปลี่ยนจักรวาล , ของผู้ตื่นรู้ไม่ได้หมายถึงการเป็นพระเจ้\
        าผู้สร้าง , แต่หมายถึงการที่จิตที่มีอภิญญาและปัญญาญาณสามารถเห็นความจริงแท้ของสรรพ\
-       สิ่ง และสามารถ แปรสภาพ ความจริง , หรือโครงสร้างจิตวิญญาณเพื่อช่วยสรรพสัตว์ได้";  // sep: ,
+       สิ่ง และสามารถ แปรสภาพ ความจริง , หรือโครงสร้างจิตวิญญาณเพื่อช่วยสรรพสัตว์ได้";  /* sep: , */
    const int lenSumerian = COUNT_SUMERIAN;
-   uint8_t zSumerian[1 + (4 * COUNT_SUMERIAN)] = "من يضحك أخيرا يضحك كثير";  // sep: 'ث'
+   uint8_t zSumerian[1 + (4 * COUNT_SUMERIAN)] = "من يضحك أخيرا يضحك كثير";  /* sep: 'ث' */
    const int lenPhoenician = COUNT_PHOENICIAN;
-   uint8_t zPhoenician[1 + (4 * COUNT_PHOENICIAN)] = "𐤖 𐤟 𐤚 𐤟 𐤛 𐤟 𐤗 𐤟 𐤘 𐤟 𐤙";  // sep: 𐤟
+   uint8_t zPhoenician[1 + (4 * COUNT_PHOENICIAN)] = "𐤖 𐤟 𐤚 𐤟 𐤛 𐤟 𐤗 𐤟 𐤘 𐤟 𐤙";  /* sep: 𐤟 */
    const int lenLatinWithRunes = COUNT_LATIN_RUNES;
    uint8_t zLatinWithRunes[1 + (4 * COUNT_LATIN_RUNES)] = 
-        "what᛫do᛫we᛫do᛫with᛫a᛫runic-separated᛫list?";  // sep: ᛫
+        "what᛫do᛫we᛫do᛫with᛫a᛫runic-separated᛫list?";  /* sep: ᛫ */
    const int lenArmenianWithStars = COUNT_ARMENIAN_STARS;
-   uint8_t zArmenianWithStars[1 + (4 * COUNT_ARMENIAN_STARS)] = "Կաթ ✶ հաց ✶ պանիր ✶ ձու";  // sep: ✶
+   uint8_t zArmenianWithStars[1 + (4 * COUNT_ARMENIAN_STARS)] = "Կաթ ✶ հաց ✶ պանիր ✶ ձու";  /* sep: ✶ */
    const int lenOsageWithCoptic = COUNT_OSAGE_COPTIC;
-   uint8_t zOsageWithCoptic[1 + (4 * COUNT_OSAGE_COPTIC)] = "𐓘𐒰𐓆𐒻𐓘𐒰𐓆𐒻⳿𐒼𐒰𐓄𐒷⳿𐓄𐒰𐓇𐒻";  // sep: ⳿
+   uint8_t zOsageWithCoptic[1 + (4 * COUNT_OSAGE_COPTIC)] = "𐓘𐒰𐓆𐒻𐓘𐒰𐓆𐒻⳿𐒼𐒰𐓄𐒷⳿𐓄𐒰𐓇𐒻";  /* sep: ⳿ */
    const int lenElementsA = COUNT_ELEMENTS_A;
-   uint8_t zElementsA[1 + (4 * COUNT_ELEMENTS_A)] = "𞥞Γῆ🜃흙𞥞Ἀήρ🜁공기𞥞Πῦρ🜂불𞥞Ὕδωρ🜄물𞥞";  // sep: 𞥞
+   uint8_t zElementsA[1 + (4 * COUNT_ELEMENTS_A)] = "𞥞Γῆ🜃흙𞥞Ἀήρ🜁공기𞥞Πῦρ🜂불𞥞Ὕδωρ🜄물𞥞";  /* sep: 𞥞 */
    const int lenElementsB = COUNT_ELEMENTS_B;
    uint8_t zElementsB[1 + (4 * COUNT_ELEMENTS_B)] = 
                              "Водород჻Гелий჻Литий჻჻Бериллий჻Бор჻Углерод჻Азот჻\
@@ -2569,11 +2521,11 @@ int testset_separateconcatenateandslice_utf8(void)
 Астат჻Радон჻Франций჻Радий჻Актиний჻Торий჻Протактиний჻Уран჻Нептуний჻Плутоний჻\
 Америций჻Кюрий჻Берклий჻Калифорний჻Эйнштейний჻Фермий჻Менделеевий჻Нобелий჻Лоуренсий჻\
 Резерфордий჻Дубний჻Сиборгий჻Борий჻Хассий჻Мейтнерий჻Дармштадтий჻Рентгений჻\
-Коперниций჻Нихоний჻Флеровий჻Московий჻Ливерморий჻Теннессин჻Оганесон";  // sep: ჻
-   const int iRelyNull = 0;  // Rely on null string terminators.
+Коперниций჻Нихоний჻Флеровий჻Московий჻Ливерморий჻Теннессин჻Оганесон";  /* sep: ჻ */
+   const int iRelyNull = 0;  /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
-// ในทางพุทธศาสนา ผู้ตื่นรู้ , คือผู้ที่หลุดพ้นจากวัฏสงสารและกิเลสทั้งปวง ทำให้จิตใจดำรงอยู่ในความบริสุทธิ์และอิสระสูงสุด การปรับเปลี่ยนจักรวาล , ของผู้ตื่นรู้ไม่ได้หมายถึงการเป็นพระเจ้าผู้สร้าง , แต่หมายถึงการที่จิตที่มีอภิญญาและปัญญาญาณสามารถเห็นความจริงแท้ของสรรพสิ่ง และสามารถ แปรสภาพ ความจริง , หรือโครงสร้างจิตวิญญาณเพื่อช่วยสรรพสัตว์ได้
+/* ในทางพุทธศาสนา ผู้ตื่นรู้ , คือผู้ที่หลุดพ้นจากวัฏสงสารและกิเลสทั้งปวง ทำให้จิตใจดำรงอยู่ในความบริสุทธิ์และอิสระสูงสุด การปรับเปลี่ยนจักรวาล , ของผู้ตื่นรู้ไม่ได้หมายถึงการเป็นพระเจ้าผู้สร้าง , แต่หมายถึงการที่จิตที่มีอภิญญาและปัญญาญาณสามารถเห็นความจริงแท้ของสรรพสิ่ง และสามารถ แปรสภาพ ความจริง , หรือโครงสร้างจิตวิญญาณเพื่อช่วยสรรพสัตว์ได้ */
    bAllPassed &= testseparateconcatenateandslice(zThai, 
         /* pDelimiter = */ (uint8_t *) ",", /* iFirst = */ 23, /* iLast = */ 34, 
         /* lenContent = */ iRelyNull, 
@@ -2589,7 +2541,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* pDelimiter = */ (uint8_t *) ",", /* iFirst = */ -318, /* iLast = */ -306, 
         /* lenContent = */ 340, /* pExpectedSlice = */ (uint8_t *) "รู้, คือผู้ที่");
 
-   // من يضحك أخيرا يضحك كثير
+   /* من يضحك أخيرا يضحك كثير */
    bAllPassed &= testseparateconcatenateandslice(zSumerian, 
         /* pDelimiter = */ (uint8_t *) "ث", /* iFirst = */ 21, /* iLast = */ 23, 
         /* lenContent = */ iRelyNull, 
@@ -2605,7 +2557,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* pDelimiter = */ (uint8_t *) "ث", /* iFirst = */ -2, /* iLast = */ 0, 
         /* lenContent = */ 23, /* pExpectedSlice = */ (uint8_t *) "ير");
 
-   // 𐤖 𐤟 𐤚 𐤟 𐤛 𐤟 𐤗 𐤟 𐤘 𐤟 𐤙
+   /* 𐤖 𐤟 𐤚 𐤟 𐤛 𐤟 𐤗 𐤟 𐤘 𐤟 𐤙 */
    bAllPassed &= testseparateconcatenateandslice(zPhoenician, 
         /* pDelimiter = */ (uint8_t *) "𐤟", /* iFirst = */ 2, /* iLast = */ 3, 
         /* lenContent = */ iRelyNull, 
@@ -2621,7 +2573,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* pDelimiter = */ (uint8_t *) "𐤟", /* iFirst = */ -9, /* iLast = */ -8, 
         /* lenContent = */ 21, /* pExpectedSlice = */ (uint8_t *) "𐤚");
 
-   // what᛫do᛫we᛫do᛫with᛫a᛫runic-separated᛫list?
+   /* what᛫do᛫we᛫do᛫with᛫a᛫runic-separated᛫list? */
    bAllPassed &= testseparateconcatenateandslice(zLatinWithRunes, 
         /* pDelimiter = */ (uint8_t *) "᛫", /* iFirst = */ 27, /* iLast = */ 41, 
         /* lenContent = */ iRelyNull, 
@@ -2631,7 +2583,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* lenContent = */ 42, 
         /* pExpectedSlice = */ (uint8_t *) "runic-separated list");
 
-   // Կաթ ✶ հաց ✶ պանիր ✶ ձու
+   /* Կաթ ✶ հաց ✶ պանիր ✶ ձու */
    bAllPassed &= testseparateconcatenateandslice(zArmenianWithStars, 
         /* pDelimiter = */ (uint8_t *) "✶", /* iFirst = */ 0, /* iLast = */ 3, 
         /* lenContent = */ iRelyNull, 
@@ -2647,7 +2599,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* pDelimiter = */ (uint8_t *) ",", /* iFirst = */ -17, /* iLast = */ -14, 
         /* lenContent = */ 23, /* pExpectedSlice = */ (uint8_t *) "Կաթ");
 
-   // 𐓘𐒰𐓆𐒻𐓘𐒰𐓆𐒻⳿𐒼𐒰𐓄𐒷⳿𐓄𐒰𐓇𐒻
+   /* 𐓘𐒰𐓆𐒻𐓘𐒰𐓆𐒻⳿𐒼𐒰𐓄𐒷⳿𐓄𐒰𐓇𐒻 */
    bAllPassed &= testseparateconcatenateandslice(zOsageWithCoptic, 
         /* pDelimiter = */ (uint8_t *) "⳿", /* iFirst = */ 9, /* iLast = */ 13, 
         /* lenContent = */ iRelyNull, 
@@ -2663,7 +2615,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* pDelimiter = */ (uint8_t *) "⳿", /* iFirst = */ -9, /* iLast = */ -5, 
         /* lenContent = */ 18, /* pExpectedSlice = */ (uint8_t *) "𐒼𐒰𐓄𐒷");
 
-   // 𞥞Γῆ🜃흙𞥞Ἀήρ🜁공기𞥞Πῦρ🜂불𞥞Ὕδωρ🜄물𞥞
+   /* 𞥞Γῆ🜃흙𞥞Ἀήρ🜁공기𞥞Πῦρ🜂불𞥞Ὕδωρ🜄물𞥞 */
    bAllPassed &= testseparateconcatenateandslice(zElementsA, 
         /* pDelimiter = */ (uint8_t *) "𞥞", /* iFirst = */ 22, /* iLast = */ 23, 
         /* lenContent = */ iRelyNull, 
@@ -2679,7 +2631,7 @@ int testset_separateconcatenateandslice_utf8(void)
         /* pDelimiter = */ (uint8_t *) "𞥞", /* iFirst = */ -2, /* iLast = */ -1, 
         /* lenContent = */ 26, /* pExpectedSlice = */ (uint8_t *) "🜄");
 
-//  Водород჻Гелий჻Литий჻჻Бериллий჻Бор჻Углерод჻Азот჻Кислород჻Фтор჻Неон჻Натрий჻Магний჻Алюминий჻Кремний჻Фосфор჻Сера჻Хлор჻Аргон჻Калий჻Кальций჻Скандий჻Титан჻Ванадий჻Хром჻Марганец჻Железо჻Кобальт჻Никель჻Медь჻Цинк჻Галлий჻Германий჻Мышьяк჻Селен჻Бром჻Криптон჻Рубидий჻Стронций჻Иттрий჻Цирконий჻Ниобий჻Молибден჻Технеций჻Рутений჻Родий჻Палладий჻Серебро჻Кадмий჻Индий჻Олово჻Сурьма჻Теллур჻Йод჻Ксенон჻Цезий჻Барий჻Лантан჻Церий჻Празеодим჻Неодим჻Прометий჻Самарий჻Европий჻Гадолиний჻Тербий჻Диспрозий჻Гольмий჻Эрбий჻Тулий჻Иттербий჻Лютеций჻Гафний჻Тантал჻Вольфрам჻Рений჻Осмий჻Иридий჻Платина჻Золото჻Ртуть჻Таллий჻Свинец჻Висмут჻Полоний჻Астат჻Радон჻Франций჻Радий჻Актиний჻Торий჻Протактиний჻Уран჻Нептуний჻Плутоний჻Америций჻Кюрий჻Берклий჻Калифорний჻Эйнштейний჻Фермий჻Менделеевий჻Нобелий჻Лоуренсий჻Резерфордий჻Дубний჻Сиборгий჻Борий჻Хассий჻Мейтнерий჻Дармштадтий჻Рентгений჻Коперниций჻Нихоний჻Флеровий჻Московий჻Ливерморий჻Теннессин჻Оганесон
+/*  Водород჻Гелий჻Литий჻჻Бериллий჻Бор჻Углерод჻Азот჻Кислород჻Фтор჻Неон჻Натрий჻Магний჻Алюминий჻Кремний჻Фосфор჻Сера჻Хлор჻Аргон჻Калий჻Кальций჻Скандий჻Титан჻Ванадий჻Хром჻Марганец჻Железо჻Кобальт჻Никель჻Медь჻Цинк჻Галлий჻Германий჻Мышьяк჻Селен჻Бром჻Криптон჻Рубидий჻Стронций჻Иттрий჻Цирконий჻Ниобий჻Молибден჻Технеций჻Рутений჻Родий჻Палладий჻Серебро჻Кадмий჻Индий჻Олово჻Сурьма჻Теллур჻Йод჻Ксенон჻Цезий჻Барий჻Лантан჻Церий჻Празеодим჻Неодим჻Прометий჻Самарий჻Европий჻Гадолиний჻Тербий჻Диспрозий჻Гольмий჻Эрбий჻Тулий჻Иттербий჻Лютеций჻Гафний჻Тантал჻Вольфрам჻Рений჻Осмий჻Иридий჻Платина჻Золото჻Ртуть჻Таллий჻Свинец჻Висмут჻Полоний჻Астат჻Радон჻Франций჻Радий჻Актиний჻Торий჻Протактиний჻Уран჻Нептуний჻Плутоний჻Америций჻Кюрий჻Берклий჻Калифорний჻Эйнштейний჻Фермий჻Менделеевий჻Нобелий჻Лоуренсий჻Резерфордий჻Дубний჻Сиборгий჻Борий჻Хассий჻Мейтнерий჻Дармштадтий჻Рентгений჻Коперниций჻Нихоний჻Флеровий჻Московий჻Ливерморий჻Теннессин჻Оганесон */
    bAllPassed &= testseparateconcatenateandslice(zElementsB, 
         /* pDelimiter = */ (uint8_t *) "჻", /* iFirst = */ 684, /* iLast = */ 689, 
         /* lenContent = */ iRelyNull, 
@@ -2703,29 +2655,27 @@ int testset_separateconcatenateandslice_utf8(void)
    return bAllPassed;
 }
 
-// Whole-content comparison tests involve these functions:
-//    CompareUtf8()
-//    CaseCompareUtf8()
-//    LenCompareUtf8()
-//    LenCaseCompareUtf8()
-//    SizeCompareUtf8()
-//    SizeCaseCompareUtf8()
-//    SizeOfLenUtf8()
-//    CodePointCountUtf8()
-//
-// This first set of whole-content comparison tests involves 7-bit ASCII 
-// string pairs.
-//
+/* Whole-content comparison tests involve these functions: */
+/*    CompareUtf8() */
+/*    CaseCompareUtf8() */
+/*    LenCompareUtf8() */
+/*    LenCaseCompareUtf8() */
+/*    SizeCompareUtf8() */
+/*    SizeCaseCompareUtf8() */
+/*    SizeOfLenUtf8() */
+/*    CodePointCountUtf8() */
+/* This first set of whole-content comparison tests involves 7-bit ASCII  */
+/* string pairs. */
 int testset_compare_ascii(void)
 {
    int  nReps;
    int bCase;
-   int  iRelyNull = 0;       // Rely on null string terminators.
+   int  iRelyNull = 0;       /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
    if (g_bAccumulateFunctionTimes)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -2735,7 +2685,7 @@ int testset_compare_ascii(void)
 
     while (nReps--)
     {
-      bCase = FALSE;  // For case-sensitive ASCII tests.
+      bCase = FALSE;  /* For case-sensitive ASCII tests. */
 
       bAllPassed &= testcompare(
          (uint8_t *) "Hi", (uint8_t *) "Hi", iRelyNull, 
@@ -2756,7 +2706,7 @@ int testset_compare_ascii(void)
          (uint8_t *) "oh, the monkeys have no tails", 
          iRelyNull, bCase, /* bExpectedResult = */ FALSE);
 
-      // Length-limited case-sensitive ASCII tests.
+      /* Length-limited case-sensitive ASCII tests. */
       bAllPassed &= testcompare(
          (uint8_t *) "Hi", (uint8_t *) "Hi", (int) strlen("Hi"), 
          bCase, /* bExpectedResult = */ TRUE);
@@ -2797,7 +2747,7 @@ int testset_compare_ascii(void)
          (int) strlen("oh, the monkeys have no tails"), 
          bCase, /* bExpectedResult = */ FALSE);
 
-      // Case with last character mismatch.
+      /* Case with last character mismatch. */
       bAllPassed &= testcompare(
          (uint8_t *) "abc", (uint8_t *) "abd", iRelyNull, 
          bCase, /* bExpectedResult = */ FALSE);
@@ -2805,7 +2755,7 @@ int testset_compare_ascii(void)
          (uint8_t *) "abc", (uint8_t *) "abd", (int) strlen("abd"), 
          bCase, /* bExpectedResult = */ FALSE);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testcompare(
          (uint8_t *) "abcccd", (uint8_t *) "abcccd", iRelyNull, 
          bCase, /* bExpectedResult = */ TRUE);
@@ -2904,7 +2854,7 @@ int testset_compare_ascii(void)
          (uint8_t *) "a12b12", (uint8_t *) "a12b12", 
          (int) strlen("xyxyxyxyz") + 2, bCase, /* bExpectedResult = */ TRUE);
 
-      // A mix of testcases
+      /* A mix of testcases */
       bAllPassed &= testcompare(
          (uint8_t *) "n", (uint8_t *) "n", iRelyNull, 
          bCase, /* bExpectedResult = */ TRUE);
@@ -2984,7 +2934,7 @@ int testset_compare_ascii(void)
          (uint8_t *) "bLah", (uint8_t *) "bLaH", 
          (int) strlen("bLaH"), bCase, /* bExpectedResult = */ FALSE);
       
-      bCase = TRUE;  // For case-insensitive tests.
+      bCase = TRUE;  /* For case-insensitive tests. */
 
       bAllPassed &= testcompare(
          (uint8_t *) "miSsissippi", (uint8_t *) "miSsisSippi", 
@@ -3051,7 +3001,7 @@ int testset_compare_ascii(void)
          (uint8_t *) "bLah", (uint8_t *) "bLaH", 
          (int) strlen("bLaH"), bCase, /* bExpectedResult = */ TRUE);
 
-        // Longish string scenarios.
+        /* Longish string scenarios. */
       bAllPassed &= testcompare(
          (uint8_t *) "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab", 
@@ -3171,16 +3121,16 @@ bcdefghijabcdefghijkabcdefghijklabcdefghijklmabcdefghikjlmn",
          (int) strlen("abcabcdabcdeabcdefabcdefgabcdefghabcdefghiab"), 
          bCase, /* bExpectedResult = */ FALSE);
 
-      // For length-limited testcases, the bevahavior of the standard library 
-	  // and the FastUtf8 functions may have a small difference.  For example, 
-      // typical strncmp() documentation suggests that the function compares 
-	  // characters one by one and stops if it finds a mismatch, reaches the 
-	  // end of a string (null character), or has compared n characters.  
-	  // Testing with the Microsoft implementation shows that reaching the end 
-	  // of a string doesn't stop the comparison.  The tests in this little 
-	  // section leave out performance comparison against calls to standard 
-	  // library functions, whose results might differ from what's expected 
-	  // here for the FastUtf8 functions.
+      /* For length-limited testcases, the bevahavior of the standard library  */
+	  /* and the FastUtf8 functions may have a small difference.  For example,  */
+      /* typical strncmp() documentation suggests that the function compares  */
+	  /* characters one by one and stops if it finds a mismatch, reaches the  */
+	  /* end of a string (null character), or has compared n characters.   */
+	  /* Testing with the Microsoft implementation shows that reaching the end  */
+	  /* of a string doesn't stop the comparison.  The tests in this little  */
+	  /* section leave out performance comparison against calls to standard  */
+	  /* library functions, whose results might differ from what's expected  */
+	  /* here for the FastUtf8 functions. */
       if (g_bAccumulateFunctionTimes)
       {
          g_bAccumulateFunctionTimes = FALSE;
@@ -3217,18 +3167,17 @@ bcdefghijabcdefghijkabcdefghijklabcdefghijklmabcdefghijklmn",
    return bAllPassed;
 }
 
-// A set of whole-content comparison tests involving empty vs. ascii strings.
-//
+/* A set of whole-content comparison tests involving empty vs. ascii strings. */
 int testset_compare_empty(void)
 {
-   int bCase = FALSE;       // Start out with case-sensitive tests.
-   int  iRelyNull = 0;       // Rely on null string terminators.
+   int bCase = FALSE;       /* Start out with case-sensitive tests. */
+   int  iRelyNull = 0;       /* Rely on null string terminators. */
    int bAllPassed = TRUE;
    int  nReps;
 
    if (g_bAccumulateFunctionTimes)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -3238,11 +3187,11 @@ int testset_compare_empty(void)
 
    while (nReps--)
    {
-      // Two simple empty input cases illustrate the main behavioral 
-      // difference between CompareUtf8() and LenCompareUtf8().  Length-
-      // limited comparison stops at the first null in either string.
-      // Regarding the special casing around g_bAccumulateFunctionTimes, see 
-      // the commment toward the end of the above function.
+      /* Two simple empty input cases illustrate the main behavioral  */
+      /* difference between CompareUtf8() and LenCompareUtf8().  Length- */
+      /* limited comparison stops at the first null in either string. */
+      /* Regarding the special casing around g_bAccumulateFunctionTimes, see  */
+      /* the commment toward the end of the above function. */
       bAllPassed &= testcompare(
          (uint8_t *) "", (uint8_t *) "abd", 
          iRelyNull, bCase, /* bExpectedResult = */ FALSE);
@@ -3250,7 +3199,7 @@ int testset_compare_empty(void)
          (uint8_t *) "", (uint8_t *) "abd", 
          (int) strlen("abd"), bCase, /* bExpectedResult = */ TRUE);
 
-      // Empty input cases with repeating character sequences.
+      /* Empty input cases with repeating character sequences. */
       bAllPassed &= testcompare(
          (uint8_t *) "", (uint8_t *) "abcccd", iRelyNull, bCase, 
          /* bExpectedResult = */ FALSE);
@@ -3352,7 +3301,7 @@ int testset_compare_empty(void)
          (uint8_t *) "", (uint8_t *) "a12b12", 2, bCase, 
          /* bExpectedResult = */ TRUE);
 
-      // A mix of empty input testcases.
+      /* A mix of empty input testcases. */
       bAllPassed &= testcompare(
          (uint8_t *) "", (uint8_t *) "n", iRelyNull, bCase, 
          /* bExpectedResult = */ FALSE);
@@ -3450,7 +3399,7 @@ int testset_compare_empty(void)
          (uint8_t *) "", (uint8_t *) "bLaH", 
          iRelyNull, bCase, /* bExpectedResult = */ FALSE);
 
-      // Both strings empty.
+      /* Both strings empty. */
       bAllPassed &= testcompare(
          (uint8_t *) "", (uint8_t *) "", iRelyNull, bCase, 
          /* bExpectedResult = */ TRUE);
@@ -3458,7 +3407,7 @@ int testset_compare_empty(void)
          (uint8_t *) "", (uint8_t *) "", 1, bCase, 
          /* bExpectedResult = */ TRUE);
 
-      // Another simple scenario.
+      /* Another simple scenario. */
       bAllPassed &= testcompare(
          (uint8_t *) "abc", (uint8_t *) "", iRelyNull, bCase, 
          /* bExpectedResult = */ FALSE);
@@ -3466,7 +3415,7 @@ int testset_compare_empty(void)
          (uint8_t *) "abc", (uint8_t *) "", 3, bCase, 
          /* bExpectedResult = */ TRUE);
 
-      // More empty input cases with repeating character sequences.
+      /* More empty input cases with repeating character sequences. */
       bAllPassed &= testcompare(
          (uint8_t *) "abcccd", (uint8_t *) "", 
          iRelyNull, bCase, /* bExpectedResult = */ FALSE);
@@ -3540,7 +3489,7 @@ int testset_compare_empty(void)
          (uint8_t *) "a12b12", (uint8_t *) "", 
          0, bCase, /* bExpectedResult = */ FALSE);
 
-      // Another mix of empty input testcases.
+      /* Another mix of empty input testcases. */
       bAllPassed &= testcompare(
          (uint8_t *) "aAazz", (uint8_t *) "", iRelyNull, bCase, 
          /* bExpectedResult = */ FALSE);
@@ -3573,17 +3522,16 @@ int testset_compare_empty(void)
    return bAllPassed;
 }
 
-// Correctness tests for case-sensitive and case-insensitive UTF-8-enabled 
-// routines for whole content comparison.
-//
+/* Correctness tests for case-sensitive and case-insensitive UTF-8-enabled  */
+/* routines for whole content comparison. */
 int testset_compare_utf8(void)
 {
-   int len = 0;             // Rely on null string terminators.
+   int len = 0;             /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
    do
    {
-      // Tests with Asian code points.
+      /* Tests with Asian code points. */
       bAllPassed &= testcompare(
          (uint8_t *) "三十輻，共一轂，當其無，有車之用。埏埴以為器，當其無，有器之用。鑿戶牖以為室，當其無，有室之用。故有之以為利，無之以為用", 
          (uint8_t *) "三十根车辐尽管彼此不相连接, 却可以形成车毂, 而有车。一扇门窗, 也是利用了“有”与“无”的转换而起到了保暖和通风的作用。", 
@@ -3614,7 +3562,7 @@ int testset_compare_utf8(void)
          (uint8_t *) "사뿐히 즈려 밟고 가시옵소서", 
           !len ? len : CodePointCountUtf8((uint8_t *) "사뿐히 즈려 밟고 가시옵소서"), TRUE, TRUE);
           
-      // Positive and negative mixed-case comparisons.
+      /* Positive and negative mixed-case comparisons. */
       bAllPassed &= testcompare(
          (uint8_t *) "Đàn chim trắng​​ Ôi nhớ về đây, các con đi đâu, Ôi đàn chim trắng bay về mau mau, Ôi đàn chim trắng bay về mau mau.", 
          (uint8_t *) "đàn chim trắng​​ ôi nhớ về đây, các con đi đâu, ôi đàn chim trắng bay về mau mau, ôi đàn chim trắng bay về mau mau.", 
@@ -3671,7 +3619,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "Рельсы, рельсы. Шпалы, шпалы. Едет поезд запоздалый. И3 последнего окошка вдруг посыпались горошки. Вышли куры поклевали. Вышли гуси пощипали."),
           TRUE, FALSE);
 
-      // Tests with emoji.
+      /* Tests with emoji. */
       bAllPassed &= testcompare(
          (uint8_t *) "👍🔥, 👏💯 🥰😍, 💕💖, 👩‍❤️‍💋‍👨, 👨‍👩 ‍👧‍👦🥳🎉, 🥂✨", 
          (uint8_t *) "👍🔥, 👏💯 🥰😍, 💕💖, 👩‍❤️‍💋‍👨, 👨‍👩 ‍👧‍👦🥳🎉, 🥂✨", 
@@ -3693,7 +3641,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "👍🔥, 👏💯 🥰😍, 💕💖, 👩‍❤️‍💋‍👨, 👨‍👩 ‍👧‍👦🥳🎉, 🥂✨"),
           TRUE, FALSE);
 
-      // Tests with circled Latin code points.
+      /* Tests with circled Latin code points. */
       bAllPassed &= testcompare(
          (uint8_t *) "ⒶⒷⒸⒶ", 
          (uint8_t *) "ⓐⓑⓒⓩ", 
@@ -3710,7 +3658,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "ⓐⓑⓒⓩ"),
           TRUE, FALSE);
 
-      // Mixed-case Armenian.
+      /* Mixed-case Armenian. */
       bAllPassed &= testcompare(
          (uint8_t *) "Ես իմ անուշ Հայաստանի", 
          (uint8_t *) "ԵՍ ԻՄ ԱՆՈՒՇ ՀԱՅԱՍՏԱՆԻ", 
@@ -3732,7 +3680,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "Ես իմ անուշ Հայաստանի"),
           FALSE, FALSE);
 
-      // A bit of Georgian.
+      /* A bit of Georgian. */
       bAllPassed &= testcompare(
          (uint8_t *) "ვმოგზაურობ", 
          (uint8_t *) "არსად არ ვმოგზაურობ", 
@@ -3744,7 +3692,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "არსად არ ვმოგზაურობ"),
           /* bCase = */ TRUE, /* bExpectedResult = */ FALSE);
 
-      // Tests with Middle Eastern unicameral scripts.
+      /* Tests with Middle Eastern unicameral scripts. */
       bAllPassed &= testcompare(
          (uint8_t *) "ألا يا أيها الساقي أدر كأساً وناولها", 
          (uint8_t *) "ألا يا أيها الساقي أدر كأساً وناولها", 
@@ -3806,7 +3754,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "מי מכם שאין בו חטא, שישליך את האבן הראשונה☥"),
           /* bCase = */ TRUE, /* bExpectedResult = */ FALSE);
 
-      // A snippet from the Rök Runestone inscription.
+      /* A snippet from the Rök Runestone inscription. */
       bAllPassed &= testcompare(
          (uint8_t *) "ᛋᚭᚷᚹᛗ (ᛗ)ᛟᚷᛗᛖᚿᛃ (ᚦ)ᚭᛞ ᚺᛟᚭᛦ ᛃᚷᛟᛚᛞ ᚷᚭ ᛟᚭᛦᛃ ᚷᛟᛚᛞᛃᚿ ᛞ ᚷᛟᚭᚿᚭᛦ ᚺᛟᛋᛚᛃ", 
          (uint8_t *) "ᛋᚭᚷᚹᛗ (ᛗ)ᛟᚷᛗᛖᚿᛃ (ᚦ)ᚭᛞ ᚺᛟᚭᛦ ᛃᚷᛟᛚᛞ ᚷᚭ ᛟᚭᛦᛃ ᚷᛟᛚᛞᛃᚿ ᛞ ᚷᛟᚭᚿᚭᛦ ᚺᛟᛋᛚᛃ", 
@@ -3818,7 +3766,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "ᛋᚭᚷᚹᛗ (ᛗ)ᛟᚷᛗᛖᚿᛃ (ᚦ)ᚭᛞ ᚺᛟᚭᛦ ᛃᚷᛟᛚᛞ ᚷᚭ ᛟᚭᛦᛃ ᚷᛟᛚᛞᛃᚿ ᛞ ᚷᛟᚭᚿᚭᛦ ᚺᛟᛋᛚᛃ"),
           /* bCase = */ TRUE, /* bExpectedResult = */ TRUE);
 
-      // Tests that include 4-byte code point sequences.
+      /* Tests that include 4-byte code point sequences. */
       bAllPassed &= testcompare(
          (uint8_t *) "𑣀𑣂𑣖 𑣁𑣕𑣂 𑣁𑣖𑣇𑣖𑣕𑣈𑣆𑣕𑣈", 
          (uint8_t *) "𑢹𑣗 𑢩𑣗 𑣋𑣉𑣜𑣋𑣗𑣉𑣜𑣋𑣉𑣜", 
@@ -3875,7 +3823,7 @@ int testset_compare_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "𞤢𞤣𞤤𞤥"),
           TRUE, TRUE);
 
-      // Tests with mixed 1-, 2-, 3-, and 4-byte code points.
+      /* Tests with mixed 1-, 2-, 3-, and 4-byte code points. */
       bAllPassed &= testcompare(
          (uint8_t *) "𓅓ß𐑄^ᛋ𐑉ƒ𝄡`🤫🧏ᛋ♅🥑 ∽ੴ𓇀ꙮ🍓🢇ʤʡ🦄௵𠁥 ☪☮🕉✡☤☯✝", 
          (uint8_t *) "𓅓ß𐑄^ᛋ𐑉ƒ𝄡`🤫🧏ᛋ♅🥑 ∽ੴ𓇀ꙮ🍓🢇ʤʡ🦄௵𠁥 ☪☮🕉✡☤☯✝", 
@@ -3901,23 +3849,20 @@ int testset_compare_utf8(void)
    return bAllPassed;
 }
 
-//
-// Partial-content comparison tests involve these functions:
-//    FindUtf8()
-//    LenFindUtf8()
-//    CaseFindUtf8()
-//    LenCaseFindUtf8()
-//    LenSizeOfUtf8()
-//    CodePointCountUtf8()
-//
-// This first set of partial-content comparison tests involves 7-bit ASCII 
-// string pairs.
-//
+/* Partial-content comparison tests involve these functions: */
+/*    FindUtf8() */
+/*    LenFindUtf8() */
+/*    CaseFindUtf8() */
+/*    LenCaseFindUtf8() */
+/*    LenSizeOfUtf8() */
+/*    CodePointCountUtf8() */
+/* This first set of partial-content comparison tests involves 7-bit ASCII  */
+/* string pairs. */
 int testset_find_ascii(void)
 {
-   const int iNotFound = -1;       // A mismatch gives us a negative offset.
-   const int iFoundAtFront = 0;    // The strings begin with a match.
-   const int iRelyNull = 0;        // Rely on null string terminators.
+   const int iNotFound = -1;       /* A mismatch gives us a negative offset. */
+   const int iFoundAtFront = 0;    /* The strings begin with a match. */
+   const int iRelyNull = 0;        /* Rely on null string terminators. */
 
    int  nReps;
    int bCase;
@@ -3925,7 +3870,7 @@ int testset_find_ascii(void)
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -3935,7 +3880,7 @@ int testset_find_ascii(void)
 
     while (nReps--)
     {
-      bCase = FALSE;  // Case-sensitive ASCII tests.
+      bCase = FALSE;  /* Case-sensitive ASCII tests. */
 
       bAllPassed &= testfind(
          (uint8_t *) "Hi", (uint8_t *) "Hi", 
@@ -3956,7 +3901,7 @@ int testset_find_ascii(void)
          (uint8_t *) "oh, the monkeys have no tails", 
          iRelyNull, iRelyNull, bCase, iNotFound);
 
-      // Length-limited case-sensitive ASCII tests.
+      /* Length-limited case-sensitive ASCII tests. */
       bAllPassed &= testfind(
          (uint8_t *) "Hi", (uint8_t *) "Hi", 
          (int) strlen("Hi"), (int) strlen("Hi"), bCase, iFoundAtFront);
@@ -3998,7 +3943,7 @@ int testset_find_ascii(void)
          (int) strlen("oh, the monkeys have no tails"), 
          (int) strlen("they were bitten off by whales"), bCase, iNotFound);
 
-      // Case with last character mismatch.
+      /* Case with last character mismatch. */
       bAllPassed &= testfind(
          (uint8_t *) "abc", (uint8_t *) "abd", 
          iRelyNull, iRelyNull, bCase, iNotFound);
@@ -4006,7 +3951,7 @@ int testset_find_ascii(void)
          (uint8_t *) "abc", (uint8_t *) "abd", 
          (int) strlen("abc"), (int) strlen("abd"), bCase, iNotFound);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testfind(
          (uint8_t *) "abcccd", (uint8_t *) "abcccd", 
          iRelyNull, iRelyNull, bCase, iFoundAtFront);
@@ -4119,7 +4064,7 @@ int testset_find_ascii(void)
          (int) strlen("xyxyxyxyz") + 2, (int) strlen("xyxyxyxyz") + 2, bCase, 
          iFoundAtFront);
 
-      // A mix of testcases.
+      /* A mix of testcases. */
       bAllPassed &= testfind(
          (uint8_t *) "n", (uint8_t *) "n", 
          iRelyNull, iRelyNull, bCase, iFoundAtFront);
@@ -4205,9 +4150,9 @@ int testset_find_ascii(void)
          (uint8_t *) "bLah", (uint8_t *) "LaH", 
          (int) strlen("bLaH"), iRelyNull, bCase, iNotFound);
 
-      bCase = TRUE;  // The rest of the tests are case-insensitive.
+      bCase = TRUE;  /* The rest of the tests are case-insensitive. */
 
-      // A mix of case-insensitive testcases.
+      /* A mix of case-insensitive testcases. */
       bAllPassed &= testfind(
          (uint8_t *) "miSsissippi", (uint8_t *) "ppi", 
          iRelyNull, iRelyNull, bCase, 8);
@@ -4315,7 +4260,7 @@ int testset_find_ascii(void)
          (uint8_t *) "bLah", (uint8_t *) "bLaH", 
          (int) strlen("bLah"), (int) strlen("bLaH"), bCase, iFoundAtFront);
 
-        // Longish string scenarios.
+        /* Longish string scenarios. */
       bAllPassed &= testfind(
          (uint8_t *) "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaAb", 
@@ -4465,21 +4410,20 @@ bcdefghijabcdefghijkabcdefghijklabcdefghijklmabcdefghijklmn",
    return bAllPassed;
 }
 
-// A set of partial-content comparison tests involving empty vs. ascii 
-// strings.
-//
+/* A set of partial-content comparison tests involving empty vs. ascii  */
+/* strings. */
 int testset_find_empty(void)
 {
-   const int iNotFound = -1;       // A mismatch gives us a negative offset.
-   const int iRelyNull = 0;        // Rely on null string terminators.
+   const int iNotFound = -1;       /* A mismatch gives us a negative offset. */
+   const int iRelyNull = 0;        /* Rely on null string terminators. */
 
-   int bCase = FALSE;             // Start out with case-sensitive tests.
+   int bCase = FALSE;             /* Start out with case-sensitive tests. */
    int bAllPassed = TRUE;
    int  nReps;
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -4489,7 +4433,7 @@ int testset_find_empty(void)
 
    while (nReps--)
    {
-      // A simple empty input case.
+      /* A simple empty input case. */
       bAllPassed &= testfind(
          (uint8_t *) "", (uint8_t *) "abd", 
          iRelyNull, iRelyNull, bCase, iNotFound);
@@ -4497,7 +4441,7 @@ int testset_find_empty(void)
          (uint8_t *) "", (uint8_t *) "abd", 
          iRelyNull, (int) strlen("abd"), bCase, iNotFound);
 
-      // Empty input cases with repeating character sequences
+      /* Empty input cases with repeating character sequences */
       bAllPassed &= testfind(
          (uint8_t *) "", (uint8_t *) "abcccd", 
          iRelyNull, iRelyNull, bCase, iNotFound);
@@ -4594,7 +4538,7 @@ int testset_find_empty(void)
       bAllPassed &= testfind(
          (uint8_t *) "", (uint8_t *) "a12b12", 2, 2, bCase, iNotFound);
 
-      // A mix of empty input testcases
+      /* A mix of empty input testcases */
       bAllPassed &= testfind(
          (uint8_t *) "", (uint8_t *) "n", 
          iRelyNull, iRelyNull, bCase, iNotFound);
@@ -4689,7 +4633,7 @@ int testset_find_empty(void)
          (uint8_t *) "", (uint8_t *) "bLaH", 
          iRelyNull, iRelyNull, bCase, iNotFound);
 
-      // Both strings empty
+      /* Both strings empty */
       bAllPassed &= testfind(
          (uint8_t *) "", (uint8_t *) "", iRelyNull, iRelyNull, bCase, 
          /* iExpectedOffset = */ 0);
@@ -4697,7 +4641,7 @@ int testset_find_empty(void)
          (uint8_t *) "", (uint8_t *) "", 1, 1, bCase, 
          /* iExpectedOffset = */ 0);
 
-      // Another simple case
+      /* Another simple case */
       bAllPassed &= testfind(
          (uint8_t *) "abc", (uint8_t *) "", 
          iRelyNull, iRelyNull, bCase, /* iExpectedOffset = */ 0);
@@ -4705,7 +4649,7 @@ int testset_find_empty(void)
          (uint8_t *) "abc", (uint8_t *) "", 3, 
          iRelyNull, bCase, /* iExpectedOffset = */ 0);
 
-      // More empty input cases with repeating character sequences.
+      /* More empty input cases with repeating character sequences. */
       bAllPassed &= testfind(
          (uint8_t *) "abcccd", (uint8_t *) "", 
          iRelyNull, iRelyNull, bCase, /* iExpectedOffset = */ 0);
@@ -4740,7 +4684,7 @@ int testset_find_empty(void)
          (uint8_t *) "xxxxzzzzzzzzyf", (uint8_t *) "", 
          4, 4, bCase, /* iExpectedOffset = */ 0);
 
-        // Another mix of empty input testcases
+        /* Another mix of empty input testcases */
       bAllPassed &= testfind(
          (uint8_t *) "aAazz", (uint8_t *) "", 
          iRelyNull, iRelyNull, bCase, /* iExpectedOffset = */ 0);
@@ -4764,20 +4708,19 @@ int testset_find_empty(void)
    return bAllPassed;
 }
 
-// Correctness tests for case-sensitive and case-insensitive UTF-8-enabled 
-// routines for partial content comparison.
-//
+/* Correctness tests for case-sensitive and case-insensitive UTF-8-enabled  */
+/* routines for partial content comparison. */
 int testset_find_utf8(void)
 {
-   const int iNotFound = -1;       // A mismatch gives us a negative offset.
-   const int iFoundAtFront = 0;    // The strings begin with a match.
+   const int iNotFound = -1;       /* A mismatch gives us a negative offset. */
+   const int iFoundAtFront = 0;    /* The strings begin with a match. */
 
-   int len = 0;                    // Rely on null string terminators.
+   int len = 0;                    /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
    do
    {
-      // Tests with Asian code points.
+      /* Tests with Asian code points. */
       bAllPassed &= testfind(
          (uint8_t *) "三十輻，共一轂，當其無，有車之用。埏埴以為器，當其無，有器之用。鑿戶牖以為室，當其無，有室之用。故有之以為利，無之以為用", 
          (uint8_t *) "三十根车辐尽管彼此不相连接, 却可以形成车毂, 而有车。一扇门窗, 也是利用了“有”与“无”的转换而起到了保暖和通风的作用。", 
@@ -4818,7 +4761,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) " 가시옵"), 
           /* bCase = */ TRUE, /* iExpectedOffset = */ 9);
           
-      // Positive and negative mixed-case comparisons.
+      /* Positive and negative mixed-case comparisons. */
       bAllPassed &= testfind(
          (uint8_t *) "Đàn chim trắng​​ Ôi nhớ về đây, các con đi đâu, Ôi đàn chim trắng bay về mau mau, Ôi đàn chim trắng bay về mau mau.", 
          (uint8_t *) "mau mau", 
@@ -4886,7 +4829,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "едет поезд запоздалый"),
           /* bCase = */ TRUE, /* iExpectedOffset = */ 30);
 
-      // Tests with emoji.
+      /* Tests with emoji. */
       bAllPassed &= testfind(
          (uint8_t *) "👍🔥, 👏💯 🥰😍, 💕💖, 👩‍❤️‍💋‍👨, 👨‍👩 ‍👧‍👦🥳🎉, 🥂✨", 
          (uint8_t *) "👍🔥, 👏💯 🥰😍, 💕💖, 👩‍❤️‍💋‍👨, 👨‍👩 ‍👧‍👦🥳🎉, 🥂✨", 
@@ -4912,7 +4855,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "👨‍👩 ‍👧‍🥳👦🎉, 🥂✨"),
           /* bCase = */ TRUE, iNotFound);
 
-      // Tests with circled Latin code points.
+      /* Tests with circled Latin code points. */
       bAllPassed &= testfind(
          (uint8_t *) "ⒶⒷⒸⒶ", 
          (uint8_t *) "ⓐⓑⓒⓩ", 
@@ -4932,7 +4875,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "ⓐⓑⓒⓩ"),
           /* bCase = */ TRUE, iNotFound);
 
-      // Mixed-case Armenian tests.
+      /* Mixed-case Armenian tests. */
       bAllPassed &= testfind(
          (uint8_t *) "Ես իմ անուշ Հայաստանի", 
          (uint8_t *) "ԵՍ", 
@@ -4958,7 +4901,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "Ես իմ անուշ  Հայաստանի"),
           /* bCase = */ FALSE, iNotFound);
 
-      // A bit of Georgian.
+      /* A bit of Georgian. */
       bAllPassed &= testfind(
          (uint8_t *) "ვმოგზაურობ", 
          (uint8_t *) "არსად არ ვმოგზაურობ", 
@@ -4972,7 +4915,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "ურო"),
           /* bCase = */ TRUE, /* iExpectedOffset = */ iNotFound);
 
-      // Tests with Middle Eastern unicameral scripts.
+      /* Tests with Middle Eastern unicameral scripts. */
       bAllPassed &= testfind(
          (uint8_t *) "ألا يا أيها الساقي أدر كأساً وناولها", 
          (uint8_t *) " أدر كأسا", 
@@ -5058,7 +5001,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "מי שנקי מחטא, שיהיה הראשון שישליך אבן"),
           /* bCase = */ TRUE, /* iExpectedOffset = */ iNotFound);
 
-      // A snippet from the Rök Runestone inscription.
+      /* A snippet from the Rök Runestone inscription. */
       bAllPassed &= testfind(
          (uint8_t *) "ᛋᚭᚷᚹᛗ (ᛗ)ᛟᚷᛗᛖᚿᛃ (ᚦ)ᚭᛞ ᚺᛟᚭᛦ ᛃᚷᛟᛚᛞ ᚷᚭ ᛟᚭᛦᛃ ᚷᛟᛚᛞᛃᚿ ᛞ ᚷᛟᚭᚿᚭᛦ ᚺᛟᛋᛚᛃ", 
          (uint8_t *) "ᛟᚭᛦᛃ ᚷᛟᛚᛞᛃᚿ ᛞ ᚷᛟ", 
@@ -5072,7 +5015,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "ᛟᚭᛦᛃ ᚷᛟᛚᛞᛃᚿ ᛞ ᚷᛟ"),
           /* bCase = */ TRUE, /* iExpectedOffset = */ 36);
 
-      // Tests that include 4-byte code point sequences.
+      /* Tests that include 4-byte code point sequences. */
       bAllPassed &= testfind(
          (uint8_t *) "𑣀𑣂𑣖 𑣁𑣕𑣂 𑣁𑣖𑣇𑣖𑣕𑣈𑣆𑣕𑣈", 
          (uint8_t *) "𑣉𑣜𑣋𑣗𑣉", 
@@ -5140,7 +5083,7 @@ int testset_find_utf8(void)
           !len ? len : CodePointCountUtf8((uint8_t *) "𞤫 𞤂𞤫𞤻𞤮𞤤"),
           /* bCase = */ TRUE, /* iExpectedOffset = */ 14);
 
-      // Tests with mixed 1-, 2-, 3-, and 4-byte code points.
+      /* Tests with mixed 1-, 2-, 3-, and 4-byte code points. */
       bAllPassed &= testfind(
          (uint8_t *) "𓅓ß𐑄^ᛋ𐑉ƒ𝄡`🤫🧏ᛋ♅🥑 ∽ੴ𓇀ꙮ🍓🢇ʤʡ🦄௵𠁥 ☪☮🕉✡☤☯✝", 
          (uint8_t *) "௵𠁥 ", 
@@ -5170,26 +5113,23 @@ int testset_find_utf8(void)
    return bAllPassed;
 }
 
-//
-// Tests for matching wildcards involve these functions:
-//    WildCompareUtf8()
-//    WildLenCompareUtf8()
-//    WildCaseCompareUtf8()
-//    WildLenCaseCompareUtf8()
-//
-// This first set of wildcard comparison tests involves 7-bit ASCII strings.
-//
+/* Tests for matching wildcards involve these functions: */
+/*    WildCompareUtf8() */
+/*    WildLenCompareUtf8() */
+/*    WildCaseCompareUtf8() */
+/*    WildLenCaseCompareUtf8() */
+/* This first set of wildcard comparison tests involves 7-bit ASCII strings. */
 int testset_wildcompare_wild(void)
 {
-   const int bCase = FALSE;  // Perform only case-sensitive tests.
+   const int bCase = FALSE;  /* Perform only case-sensitive tests. */
 
    int  nReps;
-   int  lenContent = 0;       // Rely on null string terminators.
+   int  lenContent = 0;       /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -5199,19 +5139,19 @@ int testset_wildcompare_wild(void)
 
    while (nReps--)
    {
-      // Case with first wildcard after total match.
+      /* Case with first wildcard after total match. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "Hi", (uint8_t *) "Hi*", 
          CodePointCountUtf8((uint8_t *) "Hi"), 
          CodePointCountUtf8((uint8_t *) "Hi*"), bCase, /* bExpectedResult = */ TRUE);
       
-      // Case with mismatch after '*'
+      /* Case with mismatch after '*' */
       bAllPassed &= testwildcompare(
          (uint8_t *) "abc", (uint8_t *) "ab*d", 
          CodePointCountUtf8((uint8_t *) "abc"), 
          CodePointCountUtf8((uint8_t *) "ab*d"), bCase, /* bExpectedResult = */ FALSE);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "abcccd", (uint8_t *) "*ccd", 
          CodePointCountUtf8((uint8_t *) "abcccd"), 
@@ -5279,21 +5219,21 @@ int testset_wildcompare_wild(void)
 
       if (!g_bComparePerformance)
       {
-         // From DDJ reader Andy Belf: a case of repeating text matching 
-         // the different kinds of wildcards in order of '*' and then '?'.
+         /* From DDJ reader Andy Belf: a case of repeating text matching  */
+         /* the different kinds of wildcards in order of '*' and then '?'. */
          bAllPassed &= testwildcompare(
            (uint8_t *) "caaab", (uint8_t *) "*a?b", 
              CodePointCountUtf8((uint8_t *) "caaab"), 
              CodePointCountUtf8((uint8_t *) "*a?b"), bCase, /* bExpectedResult = */ TRUE);
-         // This similar case was found, probably independently, by Dogan 
-         // Kurt.
+         /* This similar case was found, probably independently, by Dogan  */
+         /* Kurt. */
          bAllPassed &= testwildcompare(
            (uint8_t *) "aaaaa", (uint8_t *) "*aa?", 
              CodePointCountUtf8((uint8_t *) "aaaaa"), 
              CodePointCountUtf8((uint8_t *) "*aa?"), bCase, /* bExpectedResult = */ TRUE);
       }
 
-      // Additional cases where the '*' char appears in the tame string.
+      /* Additional cases where the '*' char appears in the tame string. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "*", (uint8_t *) "*", 
          CodePointCountUtf8((uint8_t *) "*"), 
@@ -5311,7 +5251,7 @@ int testset_wildcompare_wild(void)
          CodePointCountUtf8((uint8_t *) "a*ar"), 
          CodePointCountUtf8((uint8_t *) "a*aar"), bCase, /* bExpectedResult = */ FALSE);
 
-      // More double wildcard scenarios.
+      /* More double wildcard scenarios. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "XYXYXYZYXYz", (uint8_t *) "XY*Z*XYz", 
          CodePointCountUtf8((uint8_t *) "XYXYXYZYXYz"), 
@@ -5361,7 +5301,7 @@ int testset_wildcompare_wild(void)
          5 + CodePointCountUtf8((uint8_t *) "oWn"), 
          5 + CodePointCountUtf8((uint8_t *) "*oWn*"), bCase, /* bExpectedResult = */ TRUE);
 
-      // Completely tame (no wildcards) cases.
+      /* Completely tame (no wildcards) cases. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "bLah", (uint8_t *) "bLah", 
          CodePointCountUtf8((uint8_t *) "bLah") - 1, 
@@ -5371,7 +5311,7 @@ int testset_wildcompare_wild(void)
          CodePointCountUtf8((uint8_t *) "bLah"), 
          CodePointCountUtf8((uint8_t *) "bLaH"), bCase, /* bExpectedResult = */ bCase);
 
-      // Simple mixed wildcard test suggested by Marlin Deckert.
+      /* Simple mixed wildcard test suggested by Marlin Deckert. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "a", (uint8_t *) "*?", 
          lenContent, lenContent, bCase, /* bExpectedResult = */ TRUE);
@@ -5382,7 +5322,7 @@ int testset_wildcompare_wild(void)
          (uint8_t *) "abc", (uint8_t *) "*?", 
          lenContent, lenContent, bCase, /* bExpectedResult = */ TRUE);
 
-      // More mixed wildcard tests including coverage for FALSE positives.
+      /* More mixed wildcard tests including coverage for FALSE positives. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "a", (uint8_t *) "??", 
          lenContent, lenContent, bCase, /* bExpectedResult = */ FALSE);
@@ -5414,7 +5354,7 @@ int testset_wildcompare_wild(void)
          (uint8_t *) "abcde", (uint8_t *) "?*b*?*d*?",
          lenContent, lenContent, bCase, /* bExpectedResult = */ TRUE);
 
-      // Single-character-match cases.
+      /* Single-character-match cases. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "bLah", (uint8_t *) "bL?h", 
          lenContent, lenContent, bCase, /* bExpectedResult = */ TRUE);
@@ -5433,7 +5373,7 @@ int testset_wildcompare_wild(void)
          CodePointCountUtf8((uint8_t *) "bLaH"), 
          CodePointCountUtf8((uint8_t *) "?LaH"), bCase, /* bExpectedResult = */ TRUE);
 
-      // Many-wildcard scenarios.
+      /* Many-wildcard scenarios. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab", 
@@ -5524,7 +5464,7 @@ bcdefghij*abcdefghijk*abcdefghijkl*abcdefghijklm*abcdefghijklmn"),
          (uint8_t *) "*abc*", (uint8_t *) "***a*b*c***", 
          lenContent, lenContent, bCase, /* bExpectedResult = */ TRUE);
 
-      // Tests suggested by other DDJ readers
+      /* Tests suggested by other DDJ readers */
       bAllPassed &= testwildcompare(
          (uint8_t *) "", (uint8_t *) "?", 
          CodePointCountUtf8((uint8_t *) ""), 
@@ -5555,19 +5495,18 @@ bcdefghij*abcdefghijk*abcdefghijkl*abcdefghijklm*abcdefghijklmn"),
    return bAllPassed;
 }
 
-// A set of tests with (almost) no '*' wildcards.
-//
+/* A set of tests with (almost) no '*' wildcards. */
 int testset_wildcompare_tame(void)
 {
-   const int bCase = FALSE;  // Perform only case-sensitive tests.
-   const int iRelyNull = 0;   // Rely on null string terminators.
+   const int bCase = FALSE;  /* Perform only case-sensitive tests. */
+   const int iRelyNull = 0;   /* Rely on null string terminators. */
 
    int  nReps;
    int bAllPassed = TRUE;
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -5577,12 +5516,12 @@ int testset_wildcompare_tame(void)
 
     while (nReps--)
     {
-      // Case with last character mismatch.
+      /* Case with last character mismatch. */
        bAllPassed &= testwildcompare(
          (uint8_t *) "abc", (uint8_t *) "abd", 
            iRelyNull, iRelyNull, bCase, /* bExpectedResult = */ FALSE);
 
-       // Cases with repeating character sequences.
+       /* Cases with repeating character sequences. */
        bAllPassed &= testwildcompare(
          (uint8_t *) "abcccd", (uint8_t *) "abcccd", 
            iRelyNull, iRelyNull,  bCase, /* bExpectedResult = */ TRUE);
@@ -5642,7 +5581,7 @@ int testset_wildcompare_tame(void)
          (uint8_t *) "a12b12", (uint8_t *) "a12b12", 
            iRelyNull, iRelyNull,  bCase, /* bExpectedResult = */ TRUE);
 
-       // A mix of testcases
+       /* A mix of testcases */
        bAllPassed &= testwildcompare(
          (uint8_t *) "n", (uint8_t *) "n", 
            iRelyNull, iRelyNull, bCase, /* bExpectedResult = */ TRUE);
@@ -5708,7 +5647,7 @@ int testset_wildcompare_tame(void)
            CodePointCountUtf8((uint8_t *) "bLah"), 
            CodePointCountUtf8((uint8_t *) "bLaH"), bCase, /* bExpectedResult = */ FALSE);
 
-       // Single '?' cases.
+       /* Single '?' cases. */
        bAllPassed &= testwildcompare(
          (uint8_t *) "a", (uint8_t *) "a", 
            CodePointCountUtf8((uint8_t *) "a"), 
@@ -5722,7 +5661,7 @@ int testset_wildcompare_tame(void)
            CodePointCountUtf8((uint8_t *) "abc"), 
            CodePointCountUtf8((uint8_t *) "ab?"), bCase, /* bExpectedResult = */ TRUE);
 
-       // Mixed '?' cases.
+       /* Mixed '?' cases. */
        bAllPassed &= testwildcompare(
          (uint8_t *) "a", (uint8_t *) "??", 
            CodePointCountUtf8((uint8_t *) "a"), 
@@ -5759,7 +5698,7 @@ int testset_wildcompare_tame(void)
          (uint8_t *) "abcde", (uint8_t *) "?b?d*?", 
           iRelyNull, iRelyNull, bCase, /* bExpectedResult = */ TRUE);
 
-       // Longer string scenarios.
+       /* Longer string scenarios. */
        bAllPassed &= testwildcompare(
          (uint8_t *) "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab", 
@@ -5846,19 +5785,18 @@ bcdefghijabcdefghijkabcdefghijklabcdefghijklmabcdefghijklmn",
    return bAllPassed;
 }
 
-// A set of matching wildcards tests with empty input.
-//
+/* A set of matching wildcards tests with empty input. */
 int testset_wildcompare_empty(void)
 {
-   const int bCase = FALSE;  // Perform only case-sensitive tests.
-   const int iRelyNull = 0;   // Rely on null string terminators.
+   const int bCase = FALSE;  /* Perform only case-sensitive tests. */
+   const int iRelyNull = 0;   /* Rely on null string terminators. */
 
    int  nReps;
    int bAllPassed = TRUE;
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -5868,13 +5806,13 @@ int testset_wildcompare_empty(void)
 
    while (nReps--)
    {
-      // A simple case.
+      /* A simple case. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "", (uint8_t *) "abd", 
            iRelyNull, CodePointCountUtf8((uint8_t *) "abd"), 
            bCase, /* bExpectedResult = */ FALSE);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "", (uint8_t *) "abcccd", 
            iRelyNull, CodePointCountUtf8((uint8_t *) "abcccd"), 
@@ -5940,7 +5878,7 @@ int testset_wildcompare_empty(void)
            iRelyNull, CodePointCountUtf8((uint8_t *) "a12b12"), 
            bCase, /* bExpectedResult = */ FALSE);
 
-      // A mix of testcases.
+      /* A mix of testcases. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "", (uint8_t *) "n", 
            iRelyNull, CodePointCountUtf8((uint8_t *) "n"), 
@@ -6014,19 +5952,19 @@ int testset_wildcompare_empty(void)
            iRelyNull, CodePointCountUtf8((uint8_t *) "bLaH"), 
            bCase, /* bExpectedResult = */ FALSE);
 
-      // Both strings empty.
+      /* Both strings empty. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "", (uint8_t *) "", 
            iRelyNull, iRelyNull, 
            bCase, /* bExpectedResult = */ TRUE);
 
-      // Another simple case
+      /* Another simple case */
       bAllPassed &= testwildcompare(
          (uint8_t *) "abc", (uint8_t *) "", 
            iRelyNull, iRelyNull, 
            bCase, /* bExpectedResult = */ FALSE);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "abcccd", (uint8_t *) "", 
            iRelyNull, iRelyNull, 
@@ -6092,7 +6030,7 @@ int testset_wildcompare_empty(void)
            1, iRelyNull, 
            bCase, /* bExpectedResult = */ FALSE);
 
-      // A mix of testcases.
+      /* A mix of testcases. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "n", (uint8_t *) "", 
            1 + CodePointCountUtf8((uint8_t *) "n"), iRelyNull, 
@@ -6179,24 +6117,23 @@ int testset_wildcompare_empty(void)
    return bAllPassed;
 }
 
-// Correctness tests for case-sensitive and case-insensitive UTF-8-enabled 
-// routines for matching wildcards.
-//
+/* Correctness tests for case-sensitive and case-insensitive UTF-8-enabled  */
+/* routines for matching wildcards. */
 int testset_wildcompare_utf8(void)
 {
-   int len = 0;               // Rely on null string terminators.
+   int len = 0;               /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
    do
    {
-      // Simple correctness test with mixed content.
+      /* Simple correctness test with mixed content. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "🐂🚀♥🍀貔貅🦁★□√🚦€¥☯🐴😊🍓🐕🎺🧊☀☂🐉", (uint8_t *) "*☂🐉", 
          /* lenTame = */ !len ? len : CodePointCountUtf8((uint8_t *) "🐂🚀♥🍀貔貅🦁★□√🚦€¥☯🐴😊🍓🐕🎺🧊☀☂🐉"), 
          /* lenWild = */ !len ? len : CodePointCountUtf8((uint8_t *) "*☂🐉"), 
          /* bCase = */ FALSE, /* bExpectedResult = */ TRUE);
 
-      // Case-sensitive scenarios.
+      /* Case-sensitive scenarios. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "AbCD", (uint8_t *) "abc?", 
          /* lenTame = */ !len ? len : CodePointCountUtf8((uint8_t *) "AbCD"), 
@@ -6287,7 +6224,7 @@ int testset_wildcompare_utf8(void)
          /* lenWild = */ !len ? len : CodePointCountUtf8((uint8_t *) "bL௵🌚aH"), 
          /* bCase = */ FALSE, /* bExpectedResult = */ FALSE);
 
-      // Tests with symbolic content.
+      /* Tests with symbolic content. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "b௵🌚Lah", (uint8_t *) "b?🌚?aH", 
          /* lenTame = */ !len ? len : CodePointCountUtf8((uint8_t *) "b௵🌚Lah"), 
@@ -6334,7 +6271,7 @@ int testset_wildcompare_utf8(void)
          /* lenWild = */ !len ? len : CodePointCountUtf8((uint8_t *) "⚛⚖☁0"), 
          /* bCase = */ FALSE, /* bExpectedResult = */ FALSE);
      
-      // Tests with internationalized content.
+      /* Tests with internationalized content. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "गते गते पारगते पारसंगते बोधि स्वाहा", 
          (uint8_t *) "गते गते पारगते प????गते बोधि स्वाहा", 
@@ -6408,9 +6345,9 @@ int testset_wildcompare_utf8(void)
          /* lenWild = */ !len ? len : CodePointCountUtf8((uint8_t *) "ગિન્સબર્ગની શ્રેષ્ઠ પ્રશંસા કરવા માટે મારે હિબ્રુ ભાષા શીખવી પડશે."), 
          /* bCase = */ TRUE, /* bExpectedResult = */ FALSE);
    
-      // These tests involve multiple-byte code points that contain bits 
-      // identical to those found in the single-byte code points for '*' 
-      // and '?'.
+      /* These tests involve multiple-byte code points that contain bits  */
+      /* identical to those found in the single-byte code points for '*'  */
+      /* and '?'. */
       bAllPassed &= testwildcompare(
          (uint8_t *) "ḪؿꜪἪꜿ", 
          (uint8_t *) "ḪؿꜪἪꜿ", 
@@ -6485,29 +6422,26 @@ int testset_wildcompare_utf8(void)
    return bAllPassed;
 }
 
-//
-// Tests for targeted wildcard search involve these functions:
-//    WildFindUtf8()
-//    WildLenFindUtf8()
-//    WildCaseFindUtf8()
-//    WildLenCaseFindUtf8()
-//
-// The salient aspect, for this first set of targeted search tests, involves  
-// matching wildcards among 7-bit ASCII characters.  Debugging these tests is 
-// relatively simple compared to those in testset_targetedsearch_global().
-//
+/* Tests for targeted wildcard search involve these functions: */
+/*    WildFindUtf8() */
+/*    WildLenFindUtf8() */
+/*    WildCaseFindUtf8() */
+/*    WildLenCaseFindUtf8() */
+/* The salient aspect, for this first set of targeted search tests, involves   */
+/* matching wildcards among 7-bit ASCII characters.  Debugging these tests is  */
+/* relatively simple compared to those in testset_targetedsearch_global(). */
 int testset_targetedsearch_latin(void)
 {
-   int bCase = FALSE;      // Perform case-sensitive tests on the first pass.
+   int bCase = FALSE;      /* Perform case-sensitive tests on the first pass. */
 
    int  nReps;
-   int  iRelyNull = 0;      // Rely on null string terminators.
+   int  iRelyNull = 0;      /* Rely on null string terminators. */
    int bAllPassed = TRUE;
    size_t expectedFirst, expectedLast, expectedMatch, expectedTarget;
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -6517,7 +6451,7 @@ int testset_targetedsearch_latin(void)
 
    while (nReps--)
    {
-      // Case with first wildcard after total match.
+      /* Case with first wildcard after total match. */
       expectedFirst = 11;
       expectedLast = 12;
       expectedMatch = 13;
@@ -6528,7 +6462,7 @@ int testset_targetedsearch_latin(void)
          CodePointCountUtf8((uint8_t *) "Hi*"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
       
-      // Case with mismatch after '*'
+      /* Case with mismatch after '*' */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -6537,7 +6471,7 @@ int testset_targetedsearch_latin(void)
          CodePointCountUtf8((uint8_t *) "ab*d"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       expectedFirst = 0;
       expectedLast = 16;
       expectedMatch = 0;
@@ -6637,7 +6571,7 @@ int testset_targetedsearch_latin(void)
          CodePointCountUtf8((uint8_t *) "mi*sip*"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Set of cases exercising all paths through CodePointBacktrackUtf8().
+      /* Set of cases exercising all paths through CodePointBacktrackUtf8(). */
       expectedLast = 5;
       expectedMatch = 0;
       expectedTarget = 6;
@@ -6719,8 +6653,8 @@ int testset_targetedsearch_latin(void)
 
       if (!g_bComparePerformance)
       {
-         // From DDJ reader Andy Belf: a case of repeating text matching 
-         // the different kinds of wildcards in order of '*' and then '?'.
+         /* From DDJ reader Andy Belf: a case of repeating text matching  */
+         /* the different kinds of wildcards in order of '*' and then '?'. */
          expectedFirst = 0;
 	     expectedLast = 4;
          expectedMatch = 0;
@@ -6731,8 +6665,8 @@ int testset_targetedsearch_latin(void)
              CodePointCountUtf8((uint8_t *) "*a?b"), 
              expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-         // This similar case was found, probably independently, by Dogan 
-         // Kurt.
+         /* This similar case was found, probably independently, by Dogan  */
+         /* Kurt. */
 	     expectedLast = 2;
          expectedTarget = 0;
          bAllPassed &= testwildfind(
@@ -6742,7 +6676,7 @@ int testset_targetedsearch_latin(void)
              expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
       }
 
-      // Additional cases where the '*' char appears in the tame string.
+      /* Additional cases where the '*' char appears in the tame string. */
       expectedFirst = 0;
       expectedLast = 3;
       expectedMatch = 1;
@@ -6769,7 +6703,7 @@ int testset_targetedsearch_latin(void)
          CodePointCountUtf8((uint8_t *) "a*aar"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // More double wildcard scenarios.
+      /* More double wildcard scenarios. */
       expectedFirst = 0;
       expectedLast = 10;
       expectedMatch = 2;
@@ -6879,7 +6813,7 @@ int testset_targetedsearch_latin(void)
          5 + CodePointCountUtf8((uint8_t *) "*oWn*"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Completely tame (no wildcards) cases.
+      /* Completely tame (no wildcards) cases. */
       expectedFirst = 0;
       expectedLast = 2;
       expectedMatch = g_noMatch;
@@ -6906,7 +6840,7 @@ int testset_targetedsearch_latin(void)
          CodePointCountUtf8((uint8_t *) "bLaH"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Simple mixed matching wildcards test suggested by Marlin Deckert.
+      /* Simple mixed matching wildcards test suggested by Marlin Deckert. */
       expectedFirst = 0;
       expectedLast = 0;
       expectedMatch = 0;
@@ -6929,7 +6863,7 @@ int testset_targetedsearch_latin(void)
          (uint8_t *) "abc", (uint8_t *) "*?", iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // More mixed wildcard tests including coverage for FALSE positives.
+      /* More mixed wildcard tests including coverage for FALSE positives. */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -7001,7 +6935,7 @@ int testset_targetedsearch_latin(void)
          (uint8_t *) "abcde", (uint8_t *) "?*b*?*d*?", iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Single-character cases for verification against FALSE positives.
+      /* Single-character cases for verification against FALSE positives. */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -7052,7 +6986,7 @@ int testset_targetedsearch_latin(void)
          CodePointCountUtf8((uint8_t *) "?LaH"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Many-wildcard scenarios.
+      /* Many-wildcard scenarios. */
       expectedFirst = 0;
       expectedLast = 90;
       expectedMatch = 1;
@@ -7218,7 +7152,7 @@ bcdefghij*abcdefghijk*abcdefghijkl*abcdefghijklm*abcdefghijklmn"),
          iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Matching wildcards tests suggested by other DDJ readers
+      /* Matching wildcards tests suggested by other DDJ readers */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -7267,13 +7201,12 @@ bcdefghij*abcdefghijk*abcdefghijkl*abcdefghijklm*abcdefghijklmn"),
    return bAllPassed;
 }
 
-// A set of targeted search tests with (almost) no '*' wildcards.
-// Some simple tests with single '*' wildcards are included.
-//
+/* A set of targeted search tests with (almost) no '*' wildcards. */
+/* Some simple tests with single '*' wildcards are included. */
 int testset_targetedsearch_tame(void)
 {
-   const int bCase = FALSE;  // Perform only case-sensitive tests.
-   const int iRelyNull = 0;   // Rely on null string terminators.
+   const int bCase = FALSE;  /* Perform only case-sensitive tests. */
+   const int iRelyNull = 0;   /* Rely on null string terminators. */
    size_t expectedFirst, expectedLast, expectedMatch, expectedTarget;
 
    int  nReps;
@@ -7281,7 +7214,7 @@ int testset_targetedsearch_tame(void)
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -7291,7 +7224,7 @@ int testset_targetedsearch_tame(void)
 
    while (nReps--)
    {
-      // Case with matching ASCII characters but no wildcards.
+      /* Case with matching ASCII characters but no wildcards. */
       expectedFirst = 4;
       expectedLast = 6;
       expectedMatch = g_noMatch;
@@ -7300,13 +7233,13 @@ int testset_targetedsearch_tame(void)
          (uint8_t *) "🥦abc", (uint8_t *) "abc", iRelyNull, iRelyNull,
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Case with last character mismatch.
+      /* Case with last character mismatch. */
       expectedFirst = expectedLast = expectedTarget = 0;
       bAllPassed &= testwildfind(
          (uint8_t *) "🥦abc", (uint8_t *) "abd", iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       expectedFirst = 4;
       expectedLast = 9;
       expectedTarget = g_noMatch;
@@ -7412,7 +7345,7 @@ int testset_targetedsearch_tame(void)
          (uint8_t *) "★🪐★a12b12", (uint8_t *) "*a12c", iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // A few single-wildcard scenarios
+      /* A few single-wildcard scenarios */
       expectedFirst = 0;
       expectedLast = 16;
       expectedMatch = 0;
@@ -7443,7 +7376,7 @@ int testset_targetedsearch_tame(void)
           (uint8_t *) "a12b", (uint8_t *) "a12b*", iRelyNull, iRelyNull,
           expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // A mix of tame testcases
+      /* A mix of tame testcases */
       expectedFirst = 0;
       expectedLast = 0;
       expectedMatch = g_noMatch;
@@ -7559,7 +7492,7 @@ int testset_targetedsearch_tame(void)
          CodePointCountUtf8((uint8_t *) "bLaH"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Single ASCII character.
+      /* Single ASCII character. */
       expectedFirst = 0;
       expectedLast = 0;
       expectedTarget = g_noMatch;
@@ -7569,7 +7502,7 @@ int testset_targetedsearch_tame(void)
          CodePointCountUtf8((uint8_t *) "a"), 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Single '*' and single '?' cases.
+      /* Single '*' and single '?' cases. */
       expectedFirst = 0;
       expectedLast = 12;
       expectedMatch = 0;
@@ -7603,7 +7536,7 @@ int testset_targetedsearch_tame(void)
           CodePointCountUtf8((uint8_t *) "*★?b"),
           expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Single '*' and multiple '?' cases.
+      /* Single '*' and multiple '?' cases. */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -7649,7 +7582,7 @@ int testset_targetedsearch_tame(void)
           (uint8_t *) "abcdabcd", (uint8_t *) "a*a??d", iRelyNull, iRelyNull,
           expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Longer all-tame scenarios.
+      /* Longer all-tame scenarios. */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -7772,12 +7705,11 @@ bcdefghijabcdefghijkabcdefghijklabcdefghijklmabcdefghijklmn",
    return bAllPassed;
 }
 
-// A set of targeted wildcard search tests with empty input.
-//
+/* A set of targeted wildcard search tests with empty input. */
 int testset_targetedsearch_empty(void)
 {
-   const int bCase = FALSE;  // Perform only case-sensitive tests.
-   const int iRelyNull = 0;   // Rely on null string terminators.
+   const int bCase = FALSE;  /* Perform only case-sensitive tests. */
+   const int iRelyNull = 0;   /* Rely on null string terminators. */
    size_t expectedFirst, expectedLast, expectedMatch, expectedTarget;
 
    int  nReps;
@@ -7785,7 +7717,7 @@ int testset_targetedsearch_empty(void)
 
    if (g_bComparePerformance)
    {
-      // Can choose as many repetitions as you might expect in production.
+      /* Can choose as many repetitions as you might expect in production. */
       nReps = g_iTestRepetitions;
    }
    else
@@ -7795,7 +7727,7 @@ int testset_targetedsearch_empty(void)
 
    while (nReps--)
    {
-      // A simple case.
+      /* A simple case. */
       expectedFirst = expectedLast = expectedTarget = 0;
       expectedMatch = g_noMatch;
       bAllPassed &= testwildfind(
@@ -7803,7 +7735,7 @@ int testset_targetedsearch_empty(void)
            iRelyNull, CodePointCountUtf8((uint8_t *) "abd"), 
            expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testwildfind(
          (uint8_t *) "", (uint8_t *) "abcccd", 
            iRelyNull, CodePointCountUtf8((uint8_t *) "abcccd"), 
@@ -7865,7 +7797,7 @@ int testset_targetedsearch_empty(void)
            iRelyNull, CodePointCountUtf8((uint8_t *) "a12b12"), 
            expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // A mix of testcases.
+      /* A mix of testcases. */
       bAllPassed &= testwildfind(
          (uint8_t *) "", (uint8_t *) "n", 
            iRelyNull, CodePointCountUtf8((uint8_t *) "n"), 
@@ -7939,7 +7871,7 @@ int testset_targetedsearch_empty(void)
            iRelyNull, CodePointCountUtf8((uint8_t *) "bLaH"), 
            expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Both strings empty.
+      /* Both strings empty. */
       expectedFirst = 0;
       expectedLast = 0;
       expectedMatch = 0;
@@ -7948,7 +7880,7 @@ int testset_targetedsearch_empty(void)
          (uint8_t *) "", (uint8_t *) "", iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Another simple case
+      /* Another simple case */
       expectedFirst = expectedLast = 0;
       expectedTarget = g_noMatch;
       expectedMatch = g_noMatch;
@@ -7956,7 +7888,7 @@ int testset_targetedsearch_empty(void)
          (uint8_t *) "abc", (uint8_t *) "", iRelyNull, iRelyNull, 
          expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // Cases with repeating character sequences.
+      /* Cases with repeating character sequences. */
       bAllPassed &= testwildfind(
          (uint8_t *) "abcccd", (uint8_t *) "", iRelyNull, iRelyNull, 
            expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
@@ -8021,7 +7953,7 @@ int testset_targetedsearch_empty(void)
            1, iRelyNull, 
            expectedFirst, expectedLast, expectedMatch, expectedTarget, bCase);
 
-      // A mix of testcases.
+      /* A mix of testcases. */
       bAllPassed &= testwildfind(
          (uint8_t *) "n", (uint8_t *) "", 
            1 + CodePointCountUtf8((uint8_t *) "n"), iRelyNull, 
@@ -8108,18 +8040,17 @@ int testset_targetedsearch_empty(void)
    return bAllPassed;
 }
 
-// Correctness tests for case-sensitive and case-insensitive UTF-8-enabled 
-// routines for targeted wildcard search.
-//
+/* Correctness tests for case-sensitive and case-insensitive UTF-8-enabled  */
+/* routines for targeted wildcard search. */
 int testset_targetedsearch_global(void)
 {
-   int len = 0;               // Rely on null string terminators.
+   int len = 0;               /* Rely on null string terminators. */
    int bAllPassed = TRUE;
    size_t expectedFirst, expectedLast, expectedMatch, expectedTarget;
 
    do
    {
-      // Simple correctness test with mixed content.
+      /* Simple correctness test with mixed content. */
       expectedFirst = 0;
       expectedLast = 76;
       expectedMatch = 0;
@@ -8131,7 +8062,7 @@ int testset_targetedsearch_global(void)
          expectedFirst, expectedLast, expectedMatch, expectedTarget, 
          /* bCase = */ FALSE);
 
-      // Tests with symbolic content.
+      /* Tests with symbolic content. */
       expectedLast = 6;
       expectedTarget = 3;
       bAllPassed &= testwildfind(
@@ -8400,7 +8331,7 @@ int testset_targetedsearch_global(void)
          expectedFirst, expectedLast, expectedMatch, expectedTarget, 
          /* bCase = */ FALSE);
      
-      // Tests with internationalized content.
+      /* Tests with internationalized content. */
       expectedFirst = 0;
       expectedLast = 95;
       expectedMatch = 0;
@@ -8685,9 +8616,9 @@ int testset_targetedsearch_global(void)
          expectedFirst, expectedLast, expectedMatch, expectedTarget, 
          /* bCase = */ TRUE);
    
-      // These tests involve multiple-byte code points that contain bits 
-      // identical to those found in the single-byte code points for '*' 
-      // and '?'.
+      /* These tests involve multiple-byte code points that contain bits  */
+      /* identical to those found in the single-byte code points for '*'  */
+      /* and '?'. */
       expectedFirst = 3;
       expectedLast = 14;
       expectedMatch = 6;
@@ -8785,12 +8716,11 @@ int testset_targetedsearch_global(void)
    return bAllPassed;
 }
 
-// Tests for UTF-8 tokenset search functions.
-//
+/* Tests for UTF-8 tokenset search functions. */
 int testset_findtoken(void)
 {
    size_t expectedToken;
-   int len = 0;               // Rely on null string terminators.
+   int len = 0;               /* Rely on null string terminators. */
    int bAllPassed = TRUE;
 
    do
@@ -8857,7 +8787,7 @@ int testset_findtoken(void)
          /* lenContent = */ 0, /* lenTokenSet = */ !len ? len : 1, 
          expectedToken);
 
-      // Initial matching tokens are bypassed.
+      /* Initial matching tokens are bypassed. */
       expectedToken = g_noMatch;
       bAllPassed &= testfindtoken(
          (uint8_t *) "ab", (uint8_t *) "ab", 
@@ -8925,52 +8855,48 @@ int testset_findtoken(void)
    return bAllPassed;
 }
 
-//
-// Tests for families of functions are combined, so that timing rollups for 
-// performance comparisons can happen after all ASCII and UTF-8 testing has 
-// been completed for each family as a whole.  The code above prints the 
-// pass/fail results.  The code below code prints the timings, if any.
-//
+/* Tests for families of functions are combined, so that timing rollups for  */
+/* performance comparisons can happen after all ASCII and UTF-8 testing has  */
+/* been completed for each family as a whole.  The code above prints the  */
+/* pass/fail results.  The code below code prints the timings, if any. */
 void ClearAccumulatedTimes(void)
 {
-   // Accumulated times are cleared before each family of tests is run.
+   /* Accumulated times are cleared before each family of tests is run. */
    g_uModeA_AccumulatedTimeAscii = g_uModeA_AccumulatedTimeLenAscii = 
      g_uModeB_AccumulatedTimeAscii = g_uModeB_AccumulatedTimeLenAscii = 
        g_uModeA_AccumulatedTimeUtf8 = g_uModeB_AccumulatedTimeUtf8 = 
          g_uModeA_AccumulatedTimeLenUtf8 = g_uModeB_AccumulatedTimeLenUtf8 = 0;
 
-   // Clear function call counts too.
+   /* Clear function call counts too. */
    g_iModeA_CallsUtf8vAscii = g_iModeB_CallsUtf8vAscii = 
      g_iModeA_CallsLenUtf8vLenAscii = g_iModeB_CallsLenUtf8vLenAscii = 0;
 
    return;
 }
 
-// This set of tests validates UTF-8 content and converts 8-bit ASCII text to 
-// equivalent UTF-8 content.
-//
+/* This set of tests validates UTF-8 content and converts 8-bit ASCII text to  */
+/* equivalent UTF-8 content. */
 int validateandconvert_testswithrollup(void)
 {
    if (g_bComparePerformance)
    {
       ClearAccumulatedTimes();
 
-      // These tests don't invoke any third-party module for UTF-8 
-      // validation or conversion.  For performance comparison, one or more 
-      // such calls could be added.  Printing of rolled-up timing results 
-      // can then be similar to what's done in the functions below.
+      /* These tests don't invoke any third-party module for UTF-8  */
+      /* validation or conversion.  For performance comparison, one or more  */
+      /* such calls could be added.  Printing of rolled-up timing results  */
+      /* can then be similar to what's done in the functions below. */
    }
 
    return testset_validateandconvert();
 }
 
-// This is a family of tests for case-insensitive code point conversion, 
-// useful for content matching, combined with a set of tests for UTF-8 
-// content replication functions.  Performance comparisons include 
-// *CopyUtf8() vs. str*cpy() (Mode A) and *DuplicateUtf8() vs. str*dup() 
-// (Mode B) for tests that collectively pass an identical bunch of ASCII 
-// strings to each of these functions.
-//
+/* This is a family of tests for case-insensitive code point conversion,  */
+/* useful for content matching, combined with a set of tests for UTF-8  */
+/* content replication functions.  Performance comparisons include  */
+/* *CopyUtf8() vs. str*cpy() (Mode A) and *DuplicateUtf8() vs. str*dup()  */
+/* (Mode B) for tests that collectively pass an identical bunch of ASCII  */
+/* strings to each of these functions. */
 int foldcopyandduplicate_testswithrollup(void)
 {
    int bAllPassed = TRUE;
@@ -8981,7 +8907,7 @@ int foldcopyandduplicate_testswithrollup(void)
       g_bAccumulateFunctionTimes = TRUE;
    }
 
-   // ASCII-only tests.
+   /* ASCII-only tests. */
    bAllPassed &= testset_foldcopyandduplicate_ascii();
 
    if (g_bComparePerformance)
@@ -8989,20 +8915,20 @@ int foldcopyandduplicate_testswithrollup(void)
       g_bAccumulateFunctionTimes = FALSE;
    }
 
-   // UTF-8 content duplication tests.
+   /* UTF-8 content duplication tests. */
    bAllPassed &= testset_foldcopyandduplicate_utf8();
 
    if (g_uModeA_AccumulatedTimeAscii)
    {
-      // Function call counts and their timings and have been accumulated via 
-      // file-scope data.
+      /* Function call counts and their timings and have been accumulated via  */
+      /* file-scope data. */
       const double fBase = 10.0;
       const double fExpNanoseconds = 9.0;
       const double fExpMilliseconds = 3.0;
 
-      // Represent the timings in seconds, to millisecond precision.
-      // Mode A findings are for *CopyUtf8() vs. str*cpy().
-      // Mode B findings are for *DuplicateUtf8() vs. str*dup().
+      /* Represent the timings in seconds, to millisecond precision. */
+      /* Mode A findings are for *CopyUtf8() vs. str*cpy(). */
+      /* Mode B findings are for *DuplicateUtf8() vs. str*dup(). */
       double fTimeCumulativeAsciiCopy = 
             ((double) (g_uModeA_AccumulatedTimeAscii) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
@@ -9027,7 +8953,7 @@ int foldcopyandduplicate_testswithrollup(void)
       double fTimeCumulativeLenUtf8Duplicate = 
             ((double) (g_uModeB_AccumulatedTimeLenUtf8) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
-      // Can set up similar calculations for more performance comparisons.
+      /* Can set up similar calculations for more performance comparisons. */
 
       float fAsciiCopyTimeInSeconds = (float) (fTimeCumulativeAsciiCopy / 1000);
       float fAsciiLenCopyTimeInSeconds = (float) (fTimeCumulativeLenAsciiCopy / 1000);
@@ -9038,7 +8964,7 @@ int foldcopyandduplicate_testswithrollup(void)
       float fUtf8DuplicateTimeInSeconds = (float) (fTimeCumulativeUtf8Duplicate / 1000);
       float fUtf8LenDuplicateTimeInSeconds = (float) (fTimeCumulativeLenUtf8Duplicate / 1000);
 
-      // Show the timing results.
+      /* Show the timing results. */
       printf(
           "\nTiming results for CopyUtf8() v strcpy() (%d calls)\n", 
             g_iModeA_CallsUtf8vAscii);
@@ -9083,25 +9009,19 @@ int foldcopyandduplicate_testswithrollup(void)
    return bAllPassed;
 }
 
-// This is a family of combined separation (tokenization), concatenation, and 
-// slicing / substring tests.  Performance comparisons involve tests against 
-// SeparateAscii(), which is implemented for those platforms that don't 
-// provide such a function for ASCII strings.
-//
-// For performance comparison, Mode A accumulates findings for... 
-//
-//  SeparateUtf8() + TrimUtf8() 
-//     vs. 
-//        SeparateAscii() + TrimAscii()  [ASCII implementation]
-//
-// ...which is a pair typically called together as a separate=and-trim step in 
-// many real-world scenarios.  Mode B accumulates findings for... 
-//
-//  *ConcatenateUtf8() vs. str*cat()
-//
-// ...where both modes involve tests that collectively pass an identical bunch 
-// of ASCII strings to each of these functions.
-//
+/* This is a family of combined separation (tokenization), concatenation, and  */
+/* slicing / substring tests.  Performance comparisons involve tests against  */
+/* SeparateAscii(), which is implemented for those platforms that don't  */
+/* provide such a function for ASCII strings. */
+/* For performance comparison, Mode A accumulates findings for...  */
+/*  SeparateUtf8() + TrimUtf8()  */
+/*     vs.  */
+/*        SeparateAscii() + TrimAscii()  [ASCII implementation] */
+/* ...which is a pair typically called together as a separate=and-trim step in  */
+/* many real-world scenarios.  Mode B accumulates findings for...  */
+/*  *ConcatenateUtf8() vs. str*cat() */
+/* ...where both modes involve tests that collectively pass an identical bunch  */
+/* of ASCII strings to each of these functions. */
 int separateconcatenateandslice_testswithrollup(void)
 {
    int bAllPassed = TRUE;
@@ -9112,7 +9032,7 @@ int separateconcatenateandslice_testswithrollup(void)
       g_bAccumulateFunctionTimes = TRUE;
    }
 
-   // ASCII-only tests.
+   /* ASCII-only tests. */
    bAllPassed &= testset_separateconcatenateandslice_ascii();
 
    if (g_bComparePerformance)
@@ -9120,20 +9040,20 @@ int separateconcatenateandslice_testswithrollup(void)
       g_bAccumulateFunctionTimes = FALSE;
    }
 
-   // UTF-8 whole content separation, concatenation, and slicing tests.
+   /* UTF-8 whole content separation, concatenation, and slicing tests. */
    bAllPassed &= testset_separateconcatenateandslice_utf8();
 
    if (g_uModeA_AccumulatedTimeAscii)
    {
-      // Function call counts and their timings and have been accumulated via 
-      // file-scope data.
+      /* Function call counts and their timings and have been accumulated via  */
+      /* file-scope data. */
       const double fBase = 10.0;
       const double fExpNanoseconds = 9.0;
       const double fExpMilliseconds = 3.0;
 
-      // Represent the timings in seconds, to millisecond precision.
-      // Mode A findings are for *CopyUtf8() vs. str*cpy().
-      // Mode B findings are for *DuplicateUtf8() vs. str*dup().
+      /* Represent the timings in seconds, to millisecond precision. */
+      /* Mode A findings are for *CopyUtf8() vs. str*cpy(). */
+      /* Mode B findings are for *DuplicateUtf8() vs. str*dup(). */
       double fTimeCumulativeAsciiSeparate = 
             ((double) (g_uModeA_AccumulatedTimeAscii) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
@@ -9152,7 +9072,7 @@ int separateconcatenateandslice_testswithrollup(void)
       double fTimeCumulativeLenUtf8Concatenate = 
             ((double) (g_uModeB_AccumulatedTimeLenUtf8) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
-      // Can set up similar calculations for more performance comparisons.
+      /* Can set up similar calculations for more performance comparisons. */
 
       float fAsciiSeparateTimeInSeconds = (float) (fTimeCumulativeAsciiSeparate / 1000);
       float fAsciiConcatenateTimeInSeconds = (float) (fTimeCumulativeAsciiConcatenate / 1000);
@@ -9161,7 +9081,7 @@ int separateconcatenateandslice_testswithrollup(void)
       float fUtf8ConcatenateTimeInSeconds = (float) (fTimeCumulativeUtf8Concatenate / 1000);
       float fUtf8LenConcatenateTimeInSeconds = (float) (fTimeCumulativeLenUtf8Concatenate / 1000);
 
-      // Show the timing results.
+      /* Show the timing results. */
       printf(
           "\nTiming results for SeparateUtf8() + TrimUtf8() v SeparateAscii() + TrimAscii() (%d calls)\n", 
             g_iModeA_CallsUtf8vAscii);
@@ -9196,9 +9116,8 @@ int separateconcatenateandslice_testswithrollup(void)
    return bAllPassed;
 }
 
-// Combined whole-content comparison tests.  Performance comparisons include 
-// case-sensitive (Mode A) and case-insensitive (Mode B) tests.
-//
+/* Combined whole-content comparison tests.  Performance comparisons include  */
+/* case-sensitive (Mode A) and case-insensitive (Mode B) tests. */
 int compare_testswithrollup(void)
 {
    int bAllPassed = TRUE;
@@ -9209,10 +9128,10 @@ int compare_testswithrollup(void)
       g_bAccumulateFunctionTimes = TRUE;
    }
 
-   // ASCII-only tests with actual content.
+   /* ASCII-only tests with actual content. */
    bAllPassed &= testset_compare_ascii();
 
-   // ASCII-only tests with one or both inbound strings empty.
+   /* ASCII-only tests with one or both inbound strings empty. */
    bAllPassed &= testset_compare_empty();
 
    if (g_bComparePerformance)
@@ -9220,18 +9139,18 @@ int compare_testswithrollup(void)
       g_bAccumulateFunctionTimes = FALSE;
    }
 
-   // UTF-8 whole content comparison tests.
+   /* UTF-8 whole content comparison tests. */
    bAllPassed &= testset_compare_utf8();
 
    if (g_uModeA_AccumulatedTimeAscii)
    {
-      // Function call counts and their timings and have been accumulated via 
-      // file-scope data.
+      /* Function call counts and their timings and have been accumulated via  */
+      /* file-scope data. */
       const double fBase = 10.0;
       const double fExpNanoseconds = 9.0;
       const double fExpMilliseconds = 3.0;
 
-      // Represent the timings in seconds, to millisecond precision.
+      /* Represent the timings in seconds, to millisecond precision. */
       double fTimeCumulativeAscii = 
             ((double) (g_uModeA_AccumulatedTimeAscii) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
@@ -9256,7 +9175,7 @@ int compare_testswithrollup(void)
       double fTimeCumulativeLenCaseUtf8 = 
             ((double) (g_uModeB_AccumulatedTimeLenUtf8) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);            
-      // Can set up similar calculations for more performance comparisons.
+      /* Can set up similar calculations for more performance comparisons. */
 
       float fAsciiTimeInSeconds = (float) (fTimeCumulativeAscii / 1000);
       float fAsciiCaseTimeInSeconds = (float) (fTimeCumulativeCaseAscii / 1000);
@@ -9267,7 +9186,7 @@ int compare_testswithrollup(void)
       float fUtf8LenTimeInSeconds = (float) (fTimeCumulativeLenUtf8 / 1000);
       float fUtf8LenCaseTimeInSeconds = (float) (fTimeCumulativeLenCaseUtf8 / 1000);
 
-      // Show the timing results.
+      /* Show the timing results. */
       printf(
           "\nTiming results for CompareUtf8() v strcmp() (%d calls)\n", 
             g_iModeA_CallsUtf8vAscii);
@@ -9312,9 +9231,8 @@ int compare_testswithrollup(void)
    return bAllPassed;
 }
 
-// Combined partial-content comparison tests.  Performance comparisons 
-// include case-sensitive (Mode A) and case-insensitive (Mode B) tests.
-//
+/* Combined partial-content comparison tests.  Performance comparisons  */
+/* include case-sensitive (Mode A) and case-insensitive (Mode B) tests. */
 int slicecompare_testswithrollup(void)
 {
    int bAllPassed = TRUE;
@@ -9325,10 +9243,10 @@ int slicecompare_testswithrollup(void)
       g_bAccumulateFunctionTimes = TRUE;
    }
 
-   // ASCII-only tests with actual content.
+   /* ASCII-only tests with actual content. */
    bAllPassed &= testset_find_ascii();
 
-   // ASCII-only tests with one or both inbound strings empty.
+   /* ASCII-only tests with one or both inbound strings empty. */
    bAllPassed &= testset_find_empty();
 
    if (g_bComparePerformance)
@@ -9336,18 +9254,18 @@ int slicecompare_testswithrollup(void)
       g_bAccumulateFunctionTimes = FALSE;
    }
 
-   // UTF-8 whole content comparison tests.
+   /* UTF-8 whole content comparison tests. */
    bAllPassed &= testset_find_utf8();
 
    if (g_uModeA_AccumulatedTimeAscii)
    {
-      // Function call counts and their timings and have been accumulated via 
-      // file-scope data.
+      /* Function call counts and their timings and have been accumulated via  */
+      /* file-scope data. */
       const double fBase = 10.0;
       const double fExpNanoseconds = 9.0;
       const double fExpMilliseconds = 3.0;
 
-      // Represent the timings in seconds, to millisecond precision.
+      /* Represent the timings in seconds, to millisecond precision. */
       double fTimeCumulativeAscii = 
             ((double) (g_uModeA_AccumulatedTimeAscii) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
@@ -9372,7 +9290,7 @@ int slicecompare_testswithrollup(void)
       double fTimeCumulativeLenCaseUtf8 = 
             ((double) (g_uModeB_AccumulatedTimeLenUtf8) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);            
-      // Can set up similar calculations for more performance comparisons.
+      /* Can set up similar calculations for more performance comparisons. */
 
       float fAsciiTimeInSeconds = (float) (fTimeCumulativeAscii / 1000);
       float fAsciiCaseTimeInSeconds = (float) (fTimeCumulativeCaseAscii / 1000);
@@ -9383,7 +9301,7 @@ int slicecompare_testswithrollup(void)
       float fUtf8LenTimeInSeconds = (float) (fTimeCumulativeLenUtf8 / 1000);
       float fUtf8LenCaseTimeInSeconds = (float) (fTimeCumulativeLenCaseUtf8 / 1000);
 
-      // Show the timing results.
+      /* Show the timing results. */
       printf(
           "\nTiming results for FindUtf8() v strstr() (%d calls)\n", 
             g_iModeA_CallsUtf8vAscii);
@@ -9428,8 +9346,7 @@ int slicecompare_testswithrollup(void)
    return bAllPassed;
 }
 
-// Combined tests for UTF-8 matching wildcards functions.
-//
+/* Combined tests for UTF-8 matching wildcards functions. */
 int wildcompare_testswithrollup(void)
 {
    int bAllPassed = TRUE;
@@ -9440,13 +9357,13 @@ int wildcompare_testswithrollup(void)
       g_bAccumulateFunctionTimes = TRUE;
    }
 
-   // ASCII-only tests for all-tame scenarios.
+   /* ASCII-only tests for all-tame scenarios. */
    bAllPassed &= testset_wildcompare_tame();
 
-   // ASCII-only tests for empty-content scenarios.
+   /* ASCII-only tests for empty-content scenarios. */
    bAllPassed &= testset_wildcompare_empty();
 
-   // ASCII-only tests for matching wildcards, including actual wildcards.
+   /* ASCII-only tests for matching wildcards, including actual wildcards. */
    bAllPassed &= testset_wildcompare_wild();
 
    if (g_bComparePerformance)
@@ -9454,17 +9371,17 @@ int wildcompare_testswithrollup(void)
       g_bAccumulateFunctionTimes = FALSE;
    }
 
-   // UTF-8 tests for matching wildcards, including actual wildcards.
+   /* UTF-8 tests for matching wildcards, including actual wildcards. */
    bAllPassed &= testset_wildcompare_utf8();
 
    if (g_uModeA_AccumulatedTimeAscii)
    {
-      // Timings have been accumulated via file-scope data.
+      /* Timings have been accumulated via file-scope data. */
       const double fBase = 10.0;
       const double fExpNanoseconds = 9.0;
       const double fExpMilliseconds = 3.0;
 
-      // Represent the timings in seconds, to millisecond precision.
+      /* Represent the timings in seconds, to millisecond precision. */
       double fTimeCumulativeAsciiVersion = 
             ((double) (g_uModeA_AccumulatedTimeAscii) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
@@ -9474,13 +9391,13 @@ int wildcompare_testswithrollup(void)
       double fTimeCumulativeLenUtf8Version = 
             ((double) (g_uModeA_AccumulatedTimeLenUtf8) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
-      // Can set up similar calculations for more performance comparisons.
+      /* Can set up similar calculations for more performance comparisons. */
 
       float fAsciiVersionTimeInSeconds = (float) (fTimeCumulativeAsciiVersion / 1000);
       float fUtf8VersionTimeInSeconds = (float) (fTimeCumulativeUtf8Version / 1000);
       float fUtf8LenVersionTimeInSeconds = (float) (fTimeCumulativeLenUtf8Version / 1000);
 
-      // Show the timing results.
+      /* Show the timing results. */
       printf(
           "\nTiming results for Wild*CompareUtf8() v FastWildCompare() (%d calls)\n", 
             g_iModeA_CallsUtf8vAscii);
@@ -9498,8 +9415,7 @@ int wildcompare_testswithrollup(void)
    return bAllPassed;
 }
 
-// Tests for UTF-8 content search / targeted wildcard search functions.
-//
+/* Tests for UTF-8 content search / targeted wildcard search functions. */
 int targetedsearch_testswithrollup(void)
 {
    int bAllPassed = TRUE;
@@ -9510,13 +9426,13 @@ int targetedsearch_testswithrollup(void)
       g_bAccumulateFunctionTimes = TRUE;
    }
 
-   // Tests for all-tame or single-wildcard scenarios.
+   /* Tests for all-tame or single-wildcard scenarios. */
    bAllPassed &= testset_targetedsearch_tame();
 
-   // ASCII-only tests for empty-content scenarios.
+   /* ASCII-only tests for empty-content scenarios. */
    bAllPassed &= testset_targetedsearch_empty();
 
-   // ASCII-only tests for matching wildcards, including targeted terms.
+   /* ASCII-only tests for matching wildcards, including targeted terms. */
    bAllPassed &= testset_targetedsearch_latin();
 
    if (g_bComparePerformance)
@@ -9524,17 +9440,17 @@ int targetedsearch_testswithrollup(void)
       g_bAccumulateFunctionTimes = FALSE;
    }
 
-   // UTF-8 tests for matching wildcards, including targeted terms.
+   /* UTF-8 tests for matching wildcards, including targeted terms. */
    bAllPassed &= testset_targetedsearch_global();
 
    if (g_uModeA_AccumulatedTimeAscii)
    {
-      // Timings have been accumulated via file-scope data.
+      /* Timings have been accumulated via file-scope data. */
       const double fBase = 10.0;
       const double fExpNanoseconds = 9.0;
       const double fExpMilliseconds = 3.0;
 
-      // Represent the timings in seconds, to millisecond precision.
+      /* Represent the timings in seconds, to millisecond precision. */
       double fTimeCumulativeAsciiVersion = 
             ((double) (g_uModeA_AccumulatedTimeAscii) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
@@ -9544,12 +9460,12 @@ int targetedsearch_testswithrollup(void)
       double fTimeCumulativeLenUtf8Version = 
             ((double) (g_uModeA_AccumulatedTimeLenUtf8) /
                 POW(fBase, fExpNanoseconds)) * POW(fBase, fExpMilliseconds);
-      // Can set up similar calculations for more performance comparisons.
+      /* Can set up similar calculations for more performance comparisons. */
 
       float fUtf8VersionTimeInSeconds = (float) (fTimeCumulativeUtf8Version / 1000);
       float fUtf8LenVersionTimeInSeconds = (float) (fTimeCumulativeLenUtf8Version / 1000);
 
-      // Show the timing results.
+      /* Show the timing results. */
       printf(
           "\nTiming results for Wild*FindUtf8() (%d calls)\n", 
             g_iModeA_CallsUtf8vAscii);
@@ -9564,35 +9480,33 @@ int targetedsearch_testswithrollup(void)
    return bAllPassed;
 }
 
-// Tests for UTF-8 tokenset search functions.
-//
+/* Tests for UTF-8 tokenset search functions. */
 int tokensetsearch_testswithrollup(void)
 {
    if (g_bComparePerformance)
    {
       ClearAccumulatedTimes();
 
-      // These tests don't invoke any third-party module for UTF-8 
-      // validation or conversion.  For performance comparison, one or more 
-      // such calls could be added.  Printing of rolled-up timing results 
-      // can then be similar to what's done in the functions below.
+      /* These tests don't invoke any third-party module for UTF-8  */
+      /* validation or conversion.  For performance comparison, one or more  */
+      /* such calls could be added.  Printing of rolled-up timing results  */
+      /* can then be similar to what's done in the functions below. */
    }
 
    return testset_findtoken();
 }
 
-// Entry point for tests.
-//
+/* Entry point for tests. */
 int main(int argc, char **argv)
 {
    int bAllPassed = TRUE;
 
-   // Initialize sets of mappings for case folding.  The mappings are used 
-   // for case-insensitive matching.
+   /* Initialize sets of mappings for case folding.  The mappings are used  */
+   /* for case-insensitive matching. */
    CaseMappingSetupUtf8();
 
-   // Get performance comparison results against standard library ASCII 
-   // string functions?
+   /* Get performance comparison results against standard library ASCII  */
+   /* string functions? */
    if (argc > 1 && (argv[1][0] == 'w' || 
                     argv[1][0] == 'p' || 
                     argv[1][0] == 'c'))
@@ -9600,7 +9514,7 @@ int main(int argc, char **argv)
       g_bComparePerformance = TRUE;
       g_iTestRepetitions = 0;
 
-      // How many times to repeat tests, for function time accumulation?
+      /* How many times to repeat tests, for function time accumulation? */
       if (argc > 2)
       {
          g_iTestRepetitions = atoi(argv[2]);
@@ -9616,34 +9530,34 @@ int main(int argc, char **argv)
       g_bComparePerformance = FALSE;
    }
 
-   // This flag enables collection of timing data.  It's set only for those 
-   // tests that pass in ASCII strings, for performance comparison.
+   /* This flag enables collection of timing data.  It's set only for those  */
+   /* tests that pass in ASCII strings, for performance comparison. */
    g_bAccumulateFunctionTimes = FALSE;
 
-   // Tests for UTF-8 validation and fallback functions.
+   /* Tests for UTF-8 validation and fallback functions. */
    bAllPassed &= validateandconvert_testswithrollup();
 
-   // Tests for case-insensitive code point conversion, useful for content 
-   // matching, combined with tests for UTF-8 content replication functions.
+   /* Tests for case-insensitive code point conversion, useful for content  */
+   /* matching, combined with tests for UTF-8 content replication functions. */
    bAllPassed &= foldcopyandduplicate_testswithrollup();
 
-   // Tests for UTF-8 content separation (tokenization), concatenation, and 
-   // substring-like functions.
+   /* Tests for UTF-8 content separation (tokenization), concatenation, and  */
+   /* substring-like functions. */
    bAllPassed &= separateconcatenateandslice_testswithrollup();
 
-   // Tests for whole UTF-8 content comparison functions.
+   /* Tests for whole UTF-8 content comparison functions. */
    bAllPassed &= compare_testswithrollup();
 
-   // Tests for partial UTF-8 content comparison functions.
+   /* Tests for partial UTF-8 content comparison functions. */
    bAllPassed &= slicecompare_testswithrollup();
 
-   // Tests for UTF-8 matching wildcards functions.
+   /* Tests for UTF-8 matching wildcards functions. */
    bAllPassed &= wildcompare_testswithrollup();
 
-   // Tests for UTF-8 targeted wildcard search functions.
+   /* Tests for UTF-8 targeted wildcard search functions. */
    bAllPassed &= targetedsearch_testswithrollup();
 
-   // Tests for UTF-8 tokenset search functions.
+   /* Tests for UTF-8 tokenset search functions. */
    bAllPassed &= tokensetsearch_testswithrollup();
 
    if (bAllPassed)
