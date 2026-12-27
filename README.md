@@ -10,7 +10,7 @@ Setup is as easy as grabbing four source code files, including one header wherev
     fastutf8.cpp – Uniseries class implementation with all supporting functions
     fastutf8.h – the header to include
 
-You get a <a href="TheFastUtf8UniseriesClass">FastUtf8::Uniseries C++ class</a> that lets you target UTF-8 for internationalization.  UTF-8 is all you need for working with most Internet-based content, and targeting it can slash bloat associated with unnecessary encodings.  Class constructors recognize chunks of all-ASCII content, enabling class methods to handle it using the C standard library.  Thus UTF-8 enablement can incur little or no noticeable performance penalty.
+You get a <a href="https://developforperformance.com/FastUtf8.html#TheFastUtf8UniseriesClass">FastUtf8::Uniseries C++ class</a> that lets you target UTF-8 for internationalization.  UTF-8 is all you need for working with most Internet-based content, and targeting it can slash bloat associated with unnecessary encodings.  Class constructors recognize chunks of all-ASCII content, enabling class methods to handle it using the C standard library.  Thus UTF-8 enablement can incur little or no noticeable performance penalty.
 
 The included methods for <a href="https://developforperformance.com/FastUtf8.html#DeclarativeQueries">expressive queries against semistructured internationalized content</a> get outstanding performance <a href="https://developforperformance.com/FastUtf8.html#TokensetSearchAndTargetedWildcardSearchDemos">results</a> relative to prior ASCII-specific methods.
 
