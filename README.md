@@ -1,12 +1,20 @@
 # FastUtf8
-This <a href="https://developforperformance.com/FastUtf8.html">file set</a> provides fast UTF-8 handling for modern C++ with support for legacy C.  It’s as easy to set up as grabbing four source code files, including one header wherever UTF-8 functionality is needed, and incorporating two .cpp files in the build.  These are the files:
+This <a href="https://developforperformance.com/FastUtf8.html">file set</a> provides fast UTF-8 handling for modern C++ with support for legacy C.
+
+It includes <a href="https://developforperformance.com/IntuitiveWildcardQueries_GuideForDataArchitects.html#Article">easy-to-use wildcard-driven methods</a> for searching and querying semistructured content, such as JSON, XML, CSV, or natural language (e.g.  bibiographical references).  The methods share parameters, returned data types, and underlying algorithms.  Their performance is beatable <a href="https://developforperformance.com/PCRE2vsWildSelect.html">only</a> with a structured schema.  Together with the FastUtf8 parameterized constructors, they support a <a href="https://developforperformance.com/IntuitiveWildcardQueries_GuideForDataArchitects.html#BuildingBlocksForQueriesAtScale">scalability strategy</a> that – with thoughtful data architecture – can extend usable performance to virtual address space scale.  <a href="https://developforperformance.com/UniseriesGuide.html">Documentation</a> that also covers <a href="https://developforperformance.com/FastUtf8.html#TokensetSearch">tokenset search</a>, basic content search, slicing, copying, and more, can help simplify development of custom semistructured data solutions.
+
+Setup is as easy as grabbing four source code files, including one header wherever UTF-8 and/or semistructured data functionality is needed, and incorporating two .cpp files in the build.  These are the files:
 
     casemappings.cpp – arrays of mappings for case folding
     casemappings.h – declarations for those arrays
     fastutf8.cpp – Uniseries class implementation with all supporting functions
     fastutf8.h – the header to include
 
-You get a <a href="https://developforperformance.com/UniseriesGuide.html">FastUtf8::Uniseries C++ class</a> that lets you target UTF-8 for internationalization.  UTF-8 is all you need for working with most Internet-based content, and targeting it can slash bloat associated with unnecessary encodings.  Included methods for <a href="https://developforperformance.com/FastUtf8.html#DeclarativeQueries">expressive queries against semistructured internationalized content</a> get outstanding performance <a href="https://developforperformance.com/FastUtf8.html#TokensetSearchAndTargetedWildcardSearchDemos">results</a> relative to prior methods.  A <a href="https://developforperformance.com/CDevelopersGuideUtf8.html">family of C-compatible functions</a> does the heavy lifting for FastUtf8 and can be called directly by legacy C code.  The LegacyC path provides a set of .c files, in place of the .cpp files listed above, that provide just those functions without the FastUtf8::Uniseries code.
+You get a <a href="https://developforperformance.com/UniseriesGuide.html">FastUtf8::Uniseries C++ class</a> that lets you target UTF-8 for internationalization.  UTF-8 is all you need for working with most Internet-based content, and targeting it can slash bloat associated with unnecessary encodings.  Class constructors recognize chunks of all-ASCII content, enabling class methods to handle it using the C standard library.  Thus UTF-8 enablement can incur little or no noticeable performance penalty.
+
+The included methods for <a href="https://developforperformance.com/FastUtf8.html#DeclarativeQueries">expressive queries against semistructured internationalized content</a> get outstanding performance <a href="https://developforperformance.com/FastUtf8.html#TokensetSearchAndTargetedWildcardSearchDemos">results</a> relative to prior ASCII-specific methods.
+
+A <a href="https://developforperformance.com/CDevelopersGuideUtf8.html">family of C-compatible functions</a> does the heavy lifting for FastUtf8 and can be called directly by legacy C code.  The LegacyC path provides a set of .c files, in place of the .cpp files listed above, that provide just those functions without the FastUtf8::Uniseries code.
 <br><br>
 
 Within the FastUtf8 namespace you’ll find methods that do these operations:
@@ -117,3 +125,5 @@ An <a href="https://developforperformance.com/UniseriesGuide.html#UniseriesOutpu
 <br><br>
 
 Documentation is available at https://developforperformance.com including an <a href="https://developforperformance.com/FastUtf8.html">overview</a>, which introduces the <a href="https://developforperformance.com/FastUtf8.html#TargetedWildcardSearch">targeted wildcard search</a> and <a href="https://developforperformance.com/FastUtf8.html#TokensetSearch">tokenset search</a> techniques for <a href="https://developforperformance.com/FastUtf8.html#DeclarativeQueries">declarative functionality</a>, as well as a C++ developer’s guide and reference for the <a href="https://developforperformance.com/UniseriesGuide.htm">FastUtf8::Uniseries class</a>, plus a legacy C developer’s guide and reference for the <a href="https://developforperformance.com/CDevelopersGuideUtf8.html">*Utf8() family of functions</a> underlying the Uniseries class.
+
+A <a href="https://developforperformance.com/IntuitiveWildcardQueries_GuideForDataArchitects.html#Article">guide for data architects</a> covers the scalable wildcard-driven methods for working with semistructured data in formats including JSON, XML, and CSV, as well as in arrangements intended for human use.
